@@ -13,7 +13,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let guestWatchlist = [];
 
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, opts) {
+        if (window.SineMixUI) {
+            window.SineMixUI.toast(message, opts || {});
+            return;
+        }
         if (!toastEl) return;
         toastEl.textContent = message;
         toastEl.hidden = false;
@@ -36,6 +40,63 @@ document.addEventListener("DOMContentLoaded", () => {
         const d = document.createElement("div");
         d.textContent = str || "";
         return d.innerHTML;
+    }
+
+    // -------------------------------------------------------------------------
+    // Kart "İzledim" durumu yardımcıları (partials/card_actions.html ile aynı yapı)
+    // -------------------------------------------------------------------------
+    function starsValue(rating) {
+        return (Number(rating) / 2).toLocaleString("tr-TR");
+    }
+
+    function starsText(rating) {
+        return rating ? `★ ${starsValue(rating)}` : "☆ Puan ver";
+    }
+
+    function ribbonText(rating) {
+        return `✓ İzlendi${rating ? ` · ★ ${starsValue(rating)}` : ""}`;
+    }
+
+    function cardActionsHtml(item, watched, rating) {
+        const t = escapeHtml(item.title || "");
+        return `
+            <div class="card-actions">
+                <button type="button" class="card-watch-confirm-btn${watched ? " is-watched-confirmed" : ""}"
+                        aria-pressed="${watched ? "true" : "false"}"
+                        aria-label="${t}: ${watched ? "izlendi, işareti kaldırmak için tıkla" : "izledim olarak işaretle"}">
+                    ${watched ? "✓ İzlendi" : "✓ İzledim"}
+                </button>
+                <button type="button" class="card-rate-btn" ${watched ? "" : "hidden"}
+                        aria-label="${t} için puanını ${rating ? "değiştir" : "ver"}">${starsText(rating)}</button>
+            </div>
+            <div class="card-quickrate-anchor"></div>`;
+    }
+
+    function setCardWatchedState(card, watched, rating) {
+        const r = watched && rating ? Number(rating) : null;
+        const title = card.dataset.title || "";
+        card.classList.toggle("is-in-watchlist", watched);
+        card.dataset.inWatchlist = watched ? "true" : "false";
+        card.dataset.userRating = r ? String(r) : "";
+
+        const ribbon = card.querySelector(".watched-ribbon");
+        if (ribbon) {
+            ribbon.hidden = !watched;
+            ribbon.textContent = ribbonText(r);
+        }
+        const btn = card.querySelector(".card-watch-confirm-btn");
+        if (btn) {
+            btn.classList.toggle("is-watched-confirmed", watched);
+            btn.setAttribute("aria-pressed", watched ? "true" : "false");
+            btn.setAttribute("aria-label", `${title}: ${watched ? "izlendi, işareti kaldırmak için tıkla" : "izledim olarak işaretle"}`);
+            btn.textContent = watched ? "✓ İzlendi" : "✓ İzledim";
+        }
+        const rateBtn = card.querySelector(".card-rate-btn");
+        if (rateBtn) {
+            rateBtn.hidden = !watched;
+            rateBtn.textContent = starsText(r);
+            rateBtn.setAttribute("aria-label", `${title} için puanını ${r ? "değiştir" : "ver"}`);
+        }
     }
 
     function getDefaultTodayDate2026() {
@@ -187,17 +248,358 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        whyModal._returnFocus = document.activeElement;
         whyModal.hidden = false;
+        if (closeWhyModalBtn) closeWhyModalBtn.focus();
     }
 
     function closeWhyRecommendedModal() {
-        if (whyModal) whyModal.hidden = true;
+        if (!whyModal || whyModal.hidden) return;
+        whyModal.hidden = true;
+        const back = whyModal._returnFocus;
+        if (back && back.isConnected) back.focus();
     }
+
+    // Satırlı öneri ekranı (recs.js) aynı modalı kullanır
+    window.SineMixOpenWhy = openWhyRecommendedModal;
 
     if (closeWhyModalBtn) closeWhyModalBtn.addEventListener("click", closeWhyRecommendedModal);
     if (whyModal) {
         whyModal.addEventListener("click", (event) => {
             if (event.target === whyModal) closeWhyRecommendedModal();
+        });
+    }
+
+    // =========================================================================
+    // 1.B Düzenli "İzledim" Onay Ekranı (1–5 Puan + Yalnızca Filmler İçin Tarih)
+    // =========================================================================
+    const watchDateModal = document.getElementById("movieWatchDateModal");
+    const closeWatchDateModalBtn = document.getElementById("closeWatchDateModalBtn");
+    const watchDateCancelBtn = document.getElementById("watchDateCancelBtn");
+    const watchDateRemoveBtn = document.getElementById("watchDateRemoveBtn");
+    const watchDateModalPoster = document.getElementById("watchDateModalPoster");
+    const watchDateModalKicker = document.getElementById("watchDateModalKicker");
+    const watchDateModalTitle = document.getElementById("watchDateModalTitle");
+    const watchDateModalRatingPill = document.getElementById("watchDateModalRatingPill");
+    const watchDateStarGrid = document.getElementById("watchDateStarGrid");
+    const watchDateStarMeaning = document.getElementById("watchDateStarMeaning");
+    const watchDateDateSection = document.getElementById("watchDateDateSection");
+    const watchDatePickerStep = document.getElementById("watchDatePickerStep");
+    const watchDateChooseYesBtn = document.getElementById("watchDateChooseYesBtn");
+    const watchDateChooseNoBtn = document.getElementById("watchDateChooseNoBtn");
+    const watchDateModalStartInput = document.getElementById("watchDateModalStartInput");
+    const watchDateModalPreviewText = document.getElementById("watchDateModalPreviewText");
+    const watchDateConfirmSaveBtn = document.getElementById("watchDateConfirmSaveBtn");
+
+    let activeWatchDateResolver = null;
+    let modalWantsDate = false;
+    let modalIsMovie = true;
+    let modalInWatchlist = false;
+    let modalSelectedStar = 0;
+
+    function formatFiveScaleFromTen(rating10) {
+        const val = Number(rating10) || 0;
+        if (!val) return "";
+        const five = Math.round((val / 2) * 10) / 10;
+        return Number.isInteger(five) ? String(five) : String(five);
+    }
+
+    function updateWatchDateModalPreview() {
+        if (!watchDateModalPreviewText) return;
+        const dVal = (watchDateModalStartInput?.value || getDefaultTodayDate2026()).trim();
+        watchDateModalPreviewText.textContent = formatTurkishDateRangeClient(dVal, dVal);
+    }
+
+    const STAR_LABELS = {
+        1: "1 / 5 — Beğenmedim",
+        2: "2 / 5 — İdare Eder",
+        3: "3 / 5 — İyi",
+        4: "4 / 5 — Çok İyi",
+        5: "5 / 5 — Başyapıt",
+    };
+
+    function renderWatchDateStars(previewStar = 0) {
+        const activeStar = previewStar || modalSelectedStar;
+        if (watchDateStarGrid) {
+            watchDateStarGrid.querySelectorAll(".wd-star-btn").forEach((btn) => {
+                const s = parseInt(btn.dataset.star || "0", 10);
+                const filled = s <= modalSelectedStar;
+                const hovered = previewStar > 0 && s <= previewStar;
+                btn.classList.toggle("is-filled", previewStar === 0 && filled);
+                btn.classList.toggle("is-hovered", hovered);
+                btn.setAttribute("aria-pressed", String(s === modalSelectedStar));
+            });
+        }
+        if (watchDateStarMeaning) {
+            watchDateStarMeaning.textContent = activeStar ? STAR_LABELS[activeStar] : "Yıldız seç";
+            watchDateStarMeaning.classList.toggle("has-value", Boolean(activeStar));
+        }
+    }
+
+    function setWatchDateModalStar(star) {
+        const num = parseInt(String(star || 0), 10);
+        modalSelectedStar = num >= 1 && num <= 5 ? num : 0;
+        renderWatchDateStars(0);
+        if (watchDateModalRatingPill) {
+            watchDateModalRatingPill.textContent = modalSelectedStar
+                ? `${modalSelectedStar} / 5 Yıldız`
+                : "Puan seçilmedi";
+        }
+    }
+
+    function setWatchDateModalMode(wantsDate) {
+        modalWantsDate = Boolean(modalIsMovie && wantsDate);
+        if (watchDateChooseNoBtn) {
+            watchDateChooseNoBtn.classList.toggle("is-selected", !modalWantsDate);
+            watchDateChooseNoBtn.setAttribute("aria-pressed", String(!modalWantsDate));
+        }
+        if (watchDateChooseYesBtn) {
+            watchDateChooseYesBtn.classList.toggle("is-selected", modalWantsDate);
+            watchDateChooseYesBtn.setAttribute("aria-pressed", String(modalWantsDate));
+        }
+        if (watchDatePickerStep) {
+            watchDatePickerStep.hidden = !modalWantsDate;
+        }
+        if (watchDateConfirmSaveBtn) {
+            if (modalInWatchlist) {
+                watchDateConfirmSaveBtn.textContent = modalWantsDate ? "Tarihle Güncelle" : "Güncelle";
+            } else {
+                watchDateConfirmSaveBtn.textContent = modalWantsDate ? "Tarihle Ekle" : "Listeye Ekle";
+            }
+        }
+        if (modalWantsDate) {
+            updateWatchDateModalPreview();
+        }
+    }
+
+    function finishWatchDateModal(result) {
+        if (watchDateModal) watchDateModal.hidden = true;
+        if (activeWatchDateResolver) {
+            const resolver = activeWatchDateResolver;
+            activeWatchDateResolver = null;
+            resolver(result);
+        }
+    }
+
+    function promptMovieWatchDate({
+        title,
+        posterPath,
+        rating = 0,
+        mediaType = "movie",
+        inWatchlist = false,
+        existingStart = "",
+        existingEnd = "",
+    }) {
+        if (!watchDateModal) {
+            const fallbackStar = rating ? Math.max(1, Math.min(5, Math.round(Number(rating) / 2))) : 4;
+            return Promise.resolve({
+                cancelled: false,
+                removeRequested: false,
+                starRating: fallbackStar,
+                rating10: fallbackStar * 2,
+                hasWatchedDate: false,
+                startDate: "",
+                endDate: "",
+            });
+        }
+
+        if (activeWatchDateResolver) {
+            finishWatchDateModal({
+                cancelled: true,
+                removeRequested: false,
+                starRating: 0,
+                rating10: 0,
+                hasWatchedDate: false,
+                startDate: "",
+                endDate: "",
+            });
+        }
+
+        modalIsMovie = mediaType !== "tv";
+        modalInWatchlist = Boolean(inWatchlist);
+        const defaultToday = getDefaultTodayDate2026();
+        const hasExisting = Boolean(modalIsMovie && existingStart);
+        const initDate = (existingStart || existingEnd || defaultToday).trim();
+
+        const parsedRating = Number(rating);
+        const initStar = Number.isFinite(parsedRating) && parsedRating > 0
+            ? Math.max(1, Math.min(5, Math.round(parsedRating / 2)))
+            : 0;
+
+        if (watchDateModalPoster) {
+            watchDateModalPoster.src = posterPath || "/static/img/no-poster.svg";
+            watchDateModalPoster.alt = title || "";
+        }
+        if (watchDateModalKicker) {
+            const typeLabel = modalIsMovie ? "FİLM" : "DİZİ";
+            watchDateModalKicker.textContent = modalInWatchlist
+                ? `${typeLabel} • İZLEDİM`
+                : `${typeLabel} • LİSTEYE EKLE`;
+        }
+        if (watchDateModalTitle) {
+            watchDateModalTitle.textContent = title || (modalIsMovie ? "Film" : "Dizi");
+        }
+        if (watchDateDateSection) {
+            watchDateDateSection.hidden = !modalIsMovie;
+        }
+        if (watchDateRemoveBtn) {
+            watchDateRemoveBtn.hidden = !modalInWatchlist;
+        }
+        if (watchDateModalStartInput) watchDateModalStartInput.value = initDate;
+        updateWatchDateModalPreview();
+
+        setWatchDateModalStar(initStar);
+        setWatchDateModalMode(hasExisting);
+        watchDateModal.hidden = false;
+
+        return new Promise((resolve) => {
+            activeWatchDateResolver = resolve;
+        });
+    }
+
+    if (watchDateStarGrid) {
+        watchDateStarGrid.querySelectorAll(".wd-star-btn").forEach((btn) => {
+            const s = parseInt(btn.dataset.star || "0", 10);
+            btn.addEventListener("mouseenter", () => renderWatchDateStars(s));
+            btn.addEventListener("focus", () => renderWatchDateStars(s));
+            btn.addEventListener("click", () => setWatchDateModalStar(s));
+        });
+        watchDateStarGrid.addEventListener("mouseleave", () => renderWatchDateStars(0));
+        watchDateStarGrid.addEventListener("focusout", (e) => {
+            if (!watchDateStarGrid.contains(e.relatedTarget)) renderWatchDateStars(0);
+        });
+    }
+
+    if (watchDateChooseYesBtn) {
+        watchDateChooseYesBtn.addEventListener("click", () => {
+            setWatchDateModalMode(true);
+            watchDateModalStartInput?.focus();
+        });
+    }
+
+    if (watchDateChooseNoBtn) {
+        watchDateChooseNoBtn.addEventListener("click", () => {
+            setWatchDateModalMode(false);
+        });
+    }
+
+    if (watchDateConfirmSaveBtn) {
+        watchDateConfirmSaveBtn.addEventListener("click", () => {
+            if (!modalSelectedStar) {
+                if (watchDateStarGrid) {
+                    watchDateStarGrid.classList.remove("needs-rating-pulse");
+                    void watchDateStarGrid.offsetWidth;
+                    watchDateStarGrid.classList.add("needs-rating-pulse");
+                }
+                showToast("Lütfen 1 ile 5 arasında bir puan seçin.");
+                return;
+            }
+
+            const rating10 = modalSelectedStar * 2;
+            if (!modalIsMovie || !modalWantsDate) {
+                finishWatchDateModal({
+                    cancelled: false,
+                    starRating: modalSelectedStar,
+                    rating10,
+                    hasWatchedDate: false,
+                    startDate: "",
+                    endDate: "",
+                });
+                return;
+            }
+            const chosenDate = (watchDateModalStartInput?.value || getDefaultTodayDate2026()).trim();
+            finishWatchDateModal({
+                cancelled: false,
+                starRating: modalSelectedStar,
+                rating10,
+                hasWatchedDate: true,
+                startDate: chosenDate,
+                endDate: chosenDate,
+            });
+        });
+    }
+
+    if (watchDateModalStartInput) {
+        watchDateModalStartInput.addEventListener("change", updateWatchDateModalPreview);
+    }
+
+    if (closeWatchDateModalBtn) {
+        closeWatchDateModalBtn.addEventListener("click", () => {
+            finishWatchDateModal({ cancelled: true, starRating: 0, rating10: 0, hasWatchedDate: false, startDate: "", endDate: "" });
+        });
+    }
+
+    if (watchDateCancelBtn) {
+        watchDateCancelBtn.addEventListener("click", () => {
+            finishWatchDateModal({ cancelled: true, removeRequested: false, starRating: 0, rating10: 0, hasWatchedDate: false, startDate: "", endDate: "" });
+        });
+    }
+
+    if (watchDateRemoveBtn) {
+        watchDateRemoveBtn.addEventListener("click", () => {
+            finishWatchDateModal({ cancelled: false, removeRequested: true, starRating: 0, rating10: 0, hasWatchedDate: false, startDate: "", endDate: "" });
+        });
+    }
+
+    if (watchDateModal) {
+        watchDateModal.addEventListener("click", (event) => {
+            if (event.target === watchDateModal) {
+                finishWatchDateModal({ cancelled: true, starRating: 0, rating10: 0, hasWatchedDate: false, startDate: "", endDate: "" });
+            }
+        });
+    }
+
+    // =========================================================================
+    // 1.C Listeden Çıkarma Onay Ekranı ("Çıkartmak istediğine emin misin?")
+    // =========================================================================
+    const removeConfirmModal = document.getElementById("removeWatchlistConfirmModal");
+    const closeRemoveConfirmModalBtn = document.getElementById("closeRemoveConfirmModalBtn");
+    const removeConfirmMessage = document.getElementById("removeConfirmMessage");
+    const removeConfirmCancelBtn = document.getElementById("removeConfirmCancelBtn");
+    const removeConfirmApproveBtn = document.getElementById("removeConfirmApproveBtn");
+
+    let activeRemoveConfirmResolver = null;
+
+    function finishRemoveConfirmModal(confirmed) {
+        if (removeConfirmModal) removeConfirmModal.hidden = true;
+        if (activeRemoveConfirmResolver) {
+            const resolver = activeRemoveConfirmResolver;
+            activeRemoveConfirmResolver = null;
+            resolver(Boolean(confirmed));
+        }
+    }
+
+    function confirmRemoveFromWatchlist(itemTitle) {
+        if (!removeConfirmModal) {
+            return Promise.resolve(window.confirm(`"${itemTitle}" yapımını izleme listenden çıkarmak istediğine emin misin?`));
+        }
+        if (activeRemoveConfirmResolver) {
+            finishRemoveConfirmModal(false);
+        }
+        if (removeConfirmMessage) {
+            const cleanTitle = (itemTitle || "Bu yapım").trim();
+            removeConfirmMessage.textContent = `"${cleanTitle}" yapımını izleme listenden çıkarmak istediğine emin misin?`;
+        }
+        removeConfirmModal.hidden = false;
+        removeConfirmCancelBtn?.focus();
+
+        return new Promise((resolve) => {
+            activeRemoveConfirmResolver = resolve;
+        });
+    }
+
+    if (removeConfirmApproveBtn) {
+        removeConfirmApproveBtn.addEventListener("click", () => finishRemoveConfirmModal(true));
+    }
+    if (removeConfirmCancelBtn) {
+        removeConfirmCancelBtn.addEventListener("click", () => finishRemoveConfirmModal(false));
+    }
+    if (closeRemoveConfirmModalBtn) {
+        closeRemoveConfirmModalBtn.addEventListener("click", () => finishRemoveConfirmModal(false));
+    }
+    if (removeConfirmModal) {
+        removeConfirmModal.addEventListener("click", (event) => {
+            if (event.target === removeConfirmModal) finishRemoveConfirmModal(false);
         });
     }
 
@@ -261,44 +663,15 @@ document.addEventListener("DOMContentLoaded", () => {
     function syncDiscoverCardsWithGuestWatchlist() {
         if (isAuthenticated) return;
         const lookup = new Map(
-            guestWatchlist.map((i) => [`${i.media_type}_${i.tmdb_id}`, Number(i.user_rating)])
+            guestWatchlist.map((i) => [`${i.media_type}_${i.tmdb_id}`, i.user_rating ? Number(i.user_rating) : null])
         );
 
         document.querySelectorAll(".media-card").forEach((card) => {
             const key = `${card.dataset.mediaType || "movie"}_${card.dataset.tmdbId}`;
-            const rating = lookup.get(key);
-            const ribbon = card.querySelector(".watched-ribbon");
-            const ratingValEl = card.querySelector(".user-rating-val");
-            const rateLabel = card.querySelector(".rate-label");
-            const confirmBtn = card.querySelector(".card-watch-confirm-btn");
-
-            if (rating) {
-                card.classList.add("is-in-watchlist");
-                card.dataset.confirmedRating = String(rating);
-                if (ribbon) ribbon.hidden = false;
-                if (ratingValEl) ratingValEl.textContent = String(rating);
-                if (rateLabel) {
-                    rateLabel.innerHTML = `✓ İzlendi (Puanın: <strong class="gold-text">${rating}/10</strong>)`;
-                }
-                if (confirmBtn) {
-                    confirmBtn.textContent = `✓ İzlendi (${rating}/10)`;
-                    confirmBtn.classList.add("is-watched-confirmed");
-                    confirmBtn.classList.remove("is-pending-confirm");
-                }
-                card.querySelectorAll(".rate-num-btn").forEach((b) => {
-                    b.classList.toggle("selected", Number(b.dataset.rating) === rating);
-                });
+            if (lookup.has(key)) {
+                setCardWatchedState(card, true, lookup.get(key) || null);
             } else {
-                card.classList.remove("is-in-watchlist");
-                delete card.dataset.confirmedRating;
-                delete card.dataset.pendingRating;
-                if (ribbon) ribbon.hidden = true;
-                if (rateLabel) rateLabel.textContent = "Puan Seç (1-10):";
-                if (confirmBtn) {
-                    confirmBtn.textContent = "🎬 İzledim";
-                    confirmBtn.classList.remove("is-watched-confirmed", "is-pending-confirm");
-                }
-                card.querySelectorAll(".rate-num-btn").forEach((b) => b.classList.remove("selected"));
+                setCardWatchedState(card, false, null);
             }
         });
     }
@@ -325,11 +698,6 @@ document.addEventListener("DOMContentLoaded", () => {
             .map((g) => `<span class="genre-tag ${matchedSet.has(g) ? "matched" : ""}">${escapeHtml(g)}</span>`)
             .join("");
 
-        let ratingBtnsHtml = "";
-        for (let r = 1; r <= 10; r++) {
-            ratingBtnsHtml += `<button type="button" class="rate-num-btn" data-rating="${r}" title="${r}/10 Puan Seç">${r}</button>`;
-        }
-
         const badgeTone = item.match_score >= 85 ? "high-match" : item.match_score >= 70 ? "mid-match" : "";
         const badgeText = item.match_badge_text || `%${item.match_score} Uyum`;
 
@@ -341,9 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="match-score-badge ${badgeTone}">
                     ${escapeHtml(badgeText)}
                 </div>
-                <div class="watched-ribbon" hidden>
-                    ✓ İzlendi (<strong class="user-rating-val"></strong>/10)
-                </div>
+                <div class="watched-ribbon" hidden>${ribbonText(null)}</div>
                 <a href="/detail/${escapeHtml(item.media_type)}/${item.tmdb_id}" class="poster-link">
                     <img src="${escapeHtml(item.poster_path || '/static/img/no-poster.svg')}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
                 </a>
@@ -363,15 +729,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span>Neden Önerildi?</span>
                     <span class="why-score-pill">%${item.match_score} Uyum</span>
                 </button>
-                <div class="quick-rate-box">
-                    <div class="quick-rate-header">
-                        <span class="rate-label">Puan Seç (1-10):</span>
-                        <button type="button" class="card-watch-confirm-btn">🎬 İzledim</button>
-                    </div>
-                    <div class="rating-number-bar">${ratingBtnsHtml}</div>
-                </div>
+                ${cardActionsHtml(item, false, null)}
             </div>
         `;
+        article.dataset.inWatchlist = "false";
+        article.dataset.userRating = "";
         return article;
     }
 
@@ -511,300 +873,235 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const confirmWatchBtn = card.querySelector(".card-watch-confirm-btn");
-            const rateLabel = card.querySelector(".rate-label");
-            const ratingBarEl = card.querySelector(".rating-number-bar");
-            const quickRateBox = card.querySelector(".quick-rate-box");
-            const initialSelectedBtn = card.querySelector(".rate-num-btn.selected");
-            if (initialSelectedBtn && card.classList.contains("is-in-watchlist")) {
-                card.dataset.confirmedRating = initialSelectedBtn.dataset.rating || "";
-            }
+            const rateBtn = card.querySelector(".card-rate-btn");
+            const quickRateAnchor = card.querySelector(".card-quickrate-anchor") || card.querySelector(".media-card-body");
+            const savedDateMetaEl = card.querySelector(".card-saved-date-meta");
+            const cardItem = { tmdb_id: tmdbId, media_type: mediaType, title, poster_path: posterPath };
+            const UI = window.SineMixUI;
 
-            // Filmler için Başlama–Bitiş Tarih Aralığı, Diziler için Sezon Bazlı Başlama–Bitiş Tarihleri
-            let watchedDateRow = card.querySelector(".card-watched-date-row");
-            if (!watchedDateRow && quickRateBox) {
-                watchedDateRow = document.createElement("div");
-                watchedDateRow.className = "card-watched-date-row";
-                watchedDateRow.hidden = !card.classList.contains("is-in-watchlist");
-                const initStart = card.dataset.watchStart || card.dataset.watchedAt || getDefaultTodayDate2026();
-                const initEnd = card.dataset.watchEnd || card.dataset.watchedAt || initStart;
-                const initLabel = card.dataset.watchedLabel || formatTurkishDateRangeClient(initStart, initEnd);
-
-                if (mediaType === "tv") {
-                    watchedDateRow.innerHTML = `
-                        <div class="card-date-summary-line">
-                            <span class="watched-date-label">📺 Sezon İzleme Tarihleri:</span>
-                        </div>
-                        <div class="card-season-chips-wrap"></div>
-                        <div class="card-date-inputs-line">
-                            <select class="watched-season-select card-season-select" title="Sezon Seç">
-                                <option value="1">1. Sezon</option>
-                                <option value="2">2. Sezon</option>
-                                <option value="3">3. Sezon</option>
-                                <option value="4">4. Sezon</option>
-                                <option value="5">5. Sezon</option>
-                                <option value="6">6. Sezon</option>
-                                <option value="7">7. Sezon</option>
-                                <option value="8">8. Sezon</option>
-                            </select>
-                            <input type="date"
-                                   class="watched-date-input card-watch-start-input"
-                                   min="2020-01-01"
-                                   max="2026-12-31"
-                                   value="${escapeHtml(initStart)}"
-                                   title="Sezona Başlama Tarihi">
-                            <span class="date-range-arrow">→</span>
-                            <input type="date"
-                                   class="watched-date-input card-watch-end-input"
-                                   min="2020-01-01"
-                                   max="2026-12-31"
-                                   value="${escapeHtml(initEnd)}"
-                                   title="Sezonu Bitirme Tarihi">
-                        </div>
-                    `;
-                } else {
-                    watchedDateRow.innerHTML = `
-                        <div class="card-date-summary-line">
-                            <span class="watched-date-label">🎬 İzleme Aralığı:</span>
-                            <span class="watched-range-pretty-pill card-pretty-date-pill">📅 ${escapeHtml(initLabel)}</span>
-                        </div>
-                        <div class="card-date-inputs-line">
-                            <input type="date"
-                                   class="watched-date-input card-watch-start-input"
-                                   min="2020-01-01"
-                                   max="2026-12-31"
-                                   value="${escapeHtml(initStart)}"
-                                   title="Başlama Tarihi">
-                            <span class="date-range-arrow">→</span>
-                            <input type="date"
-                                   class="watched-date-input card-watch-end-input"
-                                   min="2020-01-01"
-                                   max="2026-12-31"
-                                   value="${escapeHtml(initEnd)}"
-                                   title="Bitiş Tarihi">
-                        </div>
-                    `;
-                }
-                quickRateBox.appendChild(watchedDateRow);
-            }
-
-            const startInput = card.querySelector(".card-watch-start-input");
-            const endInput = card.querySelector(".card-watch-end-input");
-            const seasonSelect = card.querySelector(".card-season-select");
-            const prettyPill = card.querySelector(".card-pretty-date-pill");
-            const seasonChipsWrap = card.querySelector(".card-season-chips-wrap");
-
-            function updateCardLiveDatePreview() {
-                const sVal = (startInput?.value || getDefaultTodayDate2026()).trim();
-                const eVal = (endInput?.value || sVal).trim();
-                if (prettyPill) {
-                    prettyPill.textContent = `📅 ${formatTurkishDateRangeClient(sVal, eVal)}`;
-                }
-            }
-
-            async function submitCardWatchedRating(rating) {
-                const chosenStart = (startInput?.value || card.dataset.watchStart || getDefaultTodayDate2026()).trim();
-                const chosenEnd = (endInput?.value || card.dataset.watchEnd || chosenStart).trim();
-                const chosenSeason = seasonSelect ? parseInt(seasonSelect.value || "1", 10) : 1;
-                const rangeLabel = formatTurkishDateRangeClient(chosenStart, chosenEnd);
-
-                card.classList.add("is-in-watchlist");
-                card.dataset.confirmedRating = String(rating);
-                card.dataset.watchStart = chosenStart;
-                card.dataset.watchEnd = chosenEnd;
-                card.dataset.watchedAt = chosenEnd;
-                delete card.dataset.pendingRating;
-                if (watchedDateRow) watchedDateRow.hidden = false;
-                updateCardLiveDatePreview();
-
-                card.querySelectorAll(".rate-num-btn").forEach((b) => {
-                    b.classList.toggle("selected", parseInt(b.dataset.rating || "0", 10) === rating);
-                });
-
-                const ribbon = card.querySelector(".watched-ribbon");
-                const ratingValEl = card.querySelector(".user-rating-val");
-                if (ribbon) ribbon.hidden = false;
-                if (ratingValEl) ratingValEl.textContent = String(rating);
-
-                if (rateLabel) {
-                    rateLabel.innerHTML = `✓ İzlendi (Puanın: <strong class="gold-text">${rating}/10</strong>)`;
-                }
-                if (confirmWatchBtn) {
-                    confirmWatchBtn.textContent = `✓ İzlendi (${rating}/10)`;
-                    confirmWatchBtn.classList.add("is-watched-confirmed");
-                    confirmWatchBtn.classList.remove("is-pending-confirm");
-                }
-
-                const toastDateText = mediaType === "tv" ? `${chosenSeason}. Sezon: ${rangeLabel}` : rangeLabel;
-
+            // Sunucu/misafir listesine kaydet (rating: null => puanlanmadı)
+            async function persistWatch(rating, extra = {}) {
                 if (!isAuthenticated) {
                     upsertGuestWatchlistItem({
-                        tmdb_id: tmdbId,
-                        media_type: mediaType,
-                        title: title,
-                        poster_path: posterPath,
+                        ...cardItem,
                         user_rating: rating,
-                        watch_start_date: chosenStart,
-                        watch_end_date: chosenEnd,
-                        watched_at: chosenEnd,
-                        season_number: mediaType === "tv" ? chosenSeason : undefined,
-                        genres: genres,
-                        keywords: keywords,
+                        genres,
+                        keywords,
+                        has_watched_date: Boolean(extra.has_watched_date),
+                        watch_start_date: extra.watch_start_date || "",
+                        watch_end_date: extra.watch_end_date || "",
+                        watched_at: extra.watched_at || "",
                     });
-                    if (mediaType === "tv" && seasonChipsWrap) {
-                        seasonChipsWrap.innerHTML = `<span class="season-date-chip">📺 ${escapeHtml(toastDateText)}</span>`;
-                    }
-                    showToast(`✓ "${title}" (${rating}/10 • ${toastDateText}) İzlendi olarak işaretlendi!`);
-                    await refreshGuestRecommendationsPreview(false);
+                    refreshGuestRecommendationsPreview(false);
+                    return { stats: { total: guestWatchlist.length } };
+                }
+                const data = await UI.api("/api/watchlist", {
+                    method: "POST",
+                    body: { ...cardItem, user_rating: rating, genres, keywords, ...extra },
+                });
+                if (data.stats) {
+                    updateCounters(data.stats.total);
+                    const recsCountEl = document.getElementById("recsWatchlistCountText");
+                    if (recsCountEl) recsCountEl.textContent = String(data.stats.total);
+                }
+                if (data.item && savedDateMetaEl && mediaType === "movie") {
+                    savedDateMetaEl.hidden = !(data.item.has_watched_date && data.item.watched_date_label);
+                    if (!savedDateMetaEl.hidden) savedDateMetaEl.textContent = `📅 ${data.item.watched_date_label}`;
+                }
+                return data;
+            }
+
+            async function persistUnwatch() {
+                if (!isAuthenticated) {
+                    guestWatchlist = guestWatchlist.filter(
+                        (x) => !(Number(x.tmdb_id) === tmdbId && x.media_type === mediaType)
+                    );
+                    syncGuestWatchlistSessionStorage();
+                    updateCounters(guestWatchlist.length);
+                    refreshGuestRecommendationsPreview(false);
                     return;
                 }
+                const data = await UI.api(`/api/watchlist/${mediaType}/${tmdbId}`, { method: "DELETE" });
+                if (data.stats) updateCounters(data.stats.total);
+            }
 
+            function notifyChange(action) {
+                card.dispatchEvent(new CustomEvent("smx:card-watch", { bubbles: true, detail: { card, item: cardItem, action } }));
+            }
+
+            async function saveRating(rating, extra = {}) {
+                const prev = Number(card.dataset.userRating || 0) || null;
+                setCardWatchedState(card, true, rating);
                 try {
-                    const res = await fetch("/api/watchlist", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            tmdb_id: tmdbId,
-                            media_type: mediaType,
-                            title: title,
-                            poster_path: posterPath,
-                            user_rating: rating,
-                            watch_start_date: chosenStart,
-                            watch_end_date: chosenEnd,
-                            watched_at: chosenEnd,
-                            season_number: mediaType === "tv" ? chosenSeason : undefined,
-                            genres: genres,
-                            keywords: keywords,
-                        }),
-                    });
-
-                    if (!res.ok) return;
-                    const data = await res.json();
-
-                    if (data.item) {
-                        if (prettyPill && data.item.watched_date_label) {
-                            prettyPill.textContent = `📅 ${data.item.watched_date_label}`;
-                        }
-                        if (seasonChipsWrap && Array.isArray(data.item.season_watch_dates)) {
-                            seasonChipsWrap.innerHTML = data.item.season_watch_dates
-                                .map((s) => `<span class="season-date-chip">📺 ${escapeHtml(s.label)}</span>`)
-                                .join("");
-                        }
+                    await persistWatch(rating, extra);
+                    if (rating) {
+                        showToast(`Puanın kaydedildi: ${UI.ratingLabel(rating)}`, { variant: "success" });
                     }
-
-                    if (data.stats) {
-                        updateCounters(data.stats.total);
-                        const recsCountEl = document.getElementById("recsWatchlistCountText");
-                        if (recsCountEl) recsCountEl.textContent = String(data.stats.total);
-                    }
-
-                    showToast(`✓ "${title}" (${rating}/10 • ${toastDateText}) İzlendi olarak kaydedildi!`);
-
-                    if (document.getElementById("recommendationsGrid")) {
-                        await refreshAuthenticatedRecommendations();
-                    }
+                    notifyChange("rate");
                 } catch (err) {
-                    console.error("Puan kaydetme hatası:", err);
+                    setCardWatchedState(card, true, prev);
+                    UI.handleError(err);
                 }
             }
 
-            // 1. Adım: Kullanıcı 1-10 arası puan seçer (Tarih Aralığı / Sezon Tarihi seçicisini açar)
-            card.querySelectorAll(".rate-num-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const chosen = parseInt(btn.dataset.rating || "0", 10);
-                    if (!chosen) return;
-
-                    card.dataset.pendingRating = String(chosen);
-                    card.querySelectorAll(".rate-num-btn").forEach((b) => {
-                        b.classList.toggle("selected", b === btn);
+            async function askWatchDate(currentRating) {
+                const decision = await promptMovieWatchDate({
+                    mediaType,
+                    title,
+                    posterPath,
+                    rating: currentRating || 0,
+                    existingStart: card.dataset.watchStart || "",
+                    existingEnd: card.dataset.watchEnd || "",
+                });
+                if (decision.cancelled) return;
+                const finalRating = decision.rating10 || currentRating;
+                if (decision.hasWatchedDate) {
+                    const startDate = (decision.startDate || getDefaultTodayDate2026()).trim();
+                    const endDate = (decision.endDate || startDate).trim();
+                    card.dataset.watchStart = startDate;
+                    card.dataset.watchEnd = endDate;
+                    await saveRating(finalRating, {
+                        has_watched_date: true,
+                        watch_start_date: startDate,
+                        watch_end_date: endDate,
+                        watched_at: endDate,
                     });
+                    showToast(`İzleme tarihi kaydedildi: ${formatTurkishDateRangeClient(startDate, endDate)}`, { variant: "success" });
+                } else if (finalRating && finalRating !== currentRating) {
+                    await saveRating(finalRating, { has_watched_date: false });
+                }
+            }
 
-                    if (watchedDateRow) {
-                        watchedDateRow.hidden = false;
-                        updateCardLiveDatePreview();
-                    }
-
-                    if (rateLabel) {
-                        rateLabel.innerHTML = `Seçilen Puan: <strong class="gold-text">${chosen}/10</strong>`;
-                    }
-                    if (confirmWatchBtn) {
-                        confirmWatchBtn.textContent = `🎬 İzledim (${chosen}/10)`;
-                        confirmWatchBtn.classList.add("is-pending-confirm");
-                        confirmWatchBtn.classList.remove("is-watched-confirmed");
-                    }
+            function openQuickRate() {
+                if (!quickRateAnchor) return;
+                UI.quickRate(quickRateAnchor, {
+                    title,
+                    initial: Number(card.dataset.userRating || 0) || null,
+                    onRate: (v) => saveRating(v),
+                    onClose: () => notifyChange("quickrate-closed"),
+                    extraAction: mediaType === "movie" && isAuthenticated
+                        ? { label: "📅 Tarih ekle", onClick: (current) => askWatchDate(current) }
+                        : null,
                 });
-            });
+            }
 
-            [startInput, endInput, seasonSelect].forEach((inp) => {
-                if (!inp) return;
-                inp.addEventListener("change", async () => {
-                    updateCardLiveDatePreview();
-                    const activeRating = parseInt(card.dataset.pendingRating || card.dataset.confirmedRating || "0", 10);
-                    if (card.classList.contains("is-in-watchlist") && activeRating > 0 && inp !== seasonSelect) {
-                        await submitCardWatchedRating(activeRating);
-                    }
-                });
-            });
-
-            // 2. Adım: Kullanıcı "İzledim" butonuna tıkladığında puan kaydedilir ve "✓ İzlendi (X/10)" olur
+            // Tek tıkla "İzledim" (puanlama sonradan ve isteğe bağlı) / tekrar tıklayınca işareti kaldır
             if (confirmWatchBtn) {
                 confirmWatchBtn.addEventListener("click", async () => {
-                    const pending = parseInt(card.dataset.pendingRating || "0", 10);
-                    const confirmed = parseInt(card.dataset.confirmedRating || "0", 10);
-                    const ratingToSave = pending || confirmed;
+                    if (confirmWatchBtn.dataset.busy) return;
+                    confirmWatchBtn.dataset.busy = "1";
+                    const watched = card.dataset.inWatchlist === "true";
+                    const prevRating = Number(card.dataset.userRating || 0) || null;
 
-                    if (!ratingToSave) {
-                        if (ratingBarEl) {
-                            ratingBarEl.classList.add("needs-rating-pulse");
-                            setTimeout(() => ratingBarEl.classList.remove("needs-rating-pulse"), 900);
+                    try {
+                        if (!watched) {
+                            setCardWatchedState(card, true, null);
+                            try {
+                                await persistWatch(null);
+                            } catch (err) {
+                                setCardWatchedState(card, false, null);
+                                UI.handleError(err);
+                                return;
+                            }
+                            notifyChange("watch");
+                            openQuickRate();
+                            showToast(`"${title}" izlendi olarak işaretlendi.`, {
+                                variant: "success",
+                                actionLabel: "Geri al",
+                                onAction: async () => {
+                                    UI.closeQuickRate();
+                                    setCardWatchedState(card, false, null);
+                                    try {
+                                        await persistUnwatch();
+                                        notifyChange("unwatch");
+                                    } catch (err) {
+                                        setCardWatchedState(card, true, null);
+                                        UI.handleError(err);
+                                    }
+                                },
+                            });
+                        } else {
+                            UI.closeQuickRate();
+                            setCardWatchedState(card, false, null);
+                            try {
+                                await persistUnwatch();
+                            } catch (err) {
+                                setCardWatchedState(card, true, prevRating);
+                                UI.handleError(err);
+                                return;
+                            }
+                            notifyChange("unwatch");
+                            showToast(`"${title}" izlediklerinden çıkarıldı.`, {
+                                actionLabel: "Geri al",
+                                onAction: async () => {
+                                    setCardWatchedState(card, true, prevRating);
+                                    try {
+                                        await persistWatch(prevRating);
+                                        notifyChange("watch");
+                                    } catch (err) {
+                                        setCardWatchedState(card, false, null);
+                                        UI.handleError(err);
+                                    }
+                                },
+                            });
                         }
-                        showToast(`⭐ Lütfen önce "${title}" için 1–10 arası puanınızı seçin, ardından "İzledim" butonuna tıklayın.`);
-                        return;
+                    } finally {
+                        delete confirmWatchBtn.dataset.busy;
                     }
-
-                    await submitCardWatchedRating(ratingToSave);
                 });
+            }
+
+            if (rateBtn) {
+                rateBtn.addEventListener("click", openQuickRate);
             }
 
             const removeBtn = card.querySelector(".remove-watchlist-btn");
             if (removeBtn) {
                 removeBtn.addEventListener("click", async () => {
-                    if (!isAuthenticated) {
-                        guestWatchlist = guestWatchlist.filter(
-                            (x) => !(Number(x.tmdb_id) === tmdbId && x.media_type === mediaType)
-                        );
-                        syncGuestWatchlistSessionStorage();
-                        updateCounters(guestWatchlist.length);
-                        syncDiscoverCardsWithGuestWatchlist();
-                        await refreshGuestRecommendationsPreview(false);
+                    const ok = await confirmRemoveFromWatchlist(title);
+                    if (!ok) return;
+
+                    const prevRating = Number(card.dataset.userRating || 0) || null;
+                    const parent = card.parentNode;
+                    const nextSibling = card.nextSibling;
+                    card.hidden = true;
+                    try {
+                        await persistUnwatch();
+                    } catch (err) {
+                        card.hidden = false;
+                        UI.handleError(err);
                         return;
                     }
-
-                    try {
-                        const res = await fetch(`/api/watchlist/${mediaType}/${tmdbId}`, {
-                            method: "DELETE",
-                        });
-                        if (!res.ok) return;
-                        const data = await res.json();
-
-                        card.remove();
-                        updateSegmentedCounts();
-                        applySegmentedTabFilter();
-                        if (data.stats) {
-                            updateCounters(data.stats.total);
-                            if (data.stats.total === 0) {
-                                window.location.reload();
+                    card.remove();
+                    updateSegmentedCounts();
+                    applySegmentedTabFilter();
+                    showToast(`"${title}" izleme listenden çıkarıldı.`, {
+                        actionLabel: "Geri al",
+                        onAction: async () => {
+                            try {
+                                await persistWatch(prevRating);
+                                parent.insertBefore(card, nextSibling);
+                                card.hidden = false;
+                                updateSegmentedCounts();
+                                applySegmentedTabFilter();
+                            } catch (err) {
+                                UI.handleError(err);
                             }
-                        }
-                        showToast(`🗑️ "${title}" izleme listenden çıkarıldı.`);
-                    } catch (err) {
-                        console.error("Silme hatası:", err);
-                    }
+                        },
+                    });
                 });
             }
         });
     }
 
     bindMediaCardEvents(document);
+
+    document.addEventListener("smx:watchlist-changed", (e) => {
+        const { item, rating, action } = e.detail || {};
+        if (!item) return;
+        document.querySelectorAll(`.media-card[data-tmdb-id="${item.tmdb_id}"][data-media-type="${item.media_type}"]`)
+            .forEach((card) => setCardWatchedState(card, action === "watch", rating || null));
+    });
 
     // =========================================================================
     // 5. Sayfa Başına 20 Film Numaralı Sayfalama (Page Switcher: 1, 2, 3...)
@@ -976,6 +1273,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (scrollTop) {
             window.scrollTo({ top: 0, behavior: "smooth" });
+            document.getElementById("silverScreenViewport")?.scrollTo({ top: 0, behavior: "smooth" });
         }
     }
 
@@ -1082,19 +1380,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     .map((g) => `<span class="genre-tag">${escapeHtml(g)}</span>`)
                     .join("");
 
-                let ratingBtnsHtml = "";
-                for (let r = 1; r <= 10; r++) {
-                    const selectedCls = (item.in_watchlist && item.user_rating === r) ? "selected" : "";
-                    ratingBtnsHtml += `<button type="button" class="rate-num-btn ${selectedCls}" data-rating="${r}" title="${r}/10 Puan Seç">${r}</button>`;
-                }
-
-                const watchedHeaderLabel = (item.in_watchlist && item.user_rating)
-                    ? `✓ İzlendi (Puanın: <strong class="gold-text">${item.user_rating}/10</strong>)`
-                    : "Puan Seç (1-10):";
-                const watchedBtnText = (item.in_watchlist && item.user_rating)
-                    ? `✓ İzlendi (${item.user_rating}/10)`
-                    : "🎬 İzledim";
-                const watchedBtnCls = (item.in_watchlist && item.user_rating) ? "is-watched-confirmed" : "";
+                const watched = Boolean(item.in_watchlist);
+                const userRating = watched && item.user_rating ? Number(item.user_rating) : null;
+                article.dataset.inWatchlist = watched ? "true" : "false";
+                article.dataset.userRating = userRating ? String(userRating) : "";
 
                 article.innerHTML = `
                     <div class="media-poster-wrap">
@@ -1102,9 +1391,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             ${item.media_type === "tv" ? "DİZİ" : "FİLM"}
                         </span>
                         <span class="media-badge-year">${escapeHtml(String(item.release_year || ""))}</span>
-                        <div class="watched-ribbon" ${item.in_watchlist ? "" : "hidden"}>
-                            ✓ İzlendi (<strong class="user-rating-val">${item.user_rating || ""}</strong>/10)
-                        </div>
+                        <div class="watched-ribbon" ${watched ? "" : "hidden"}>${ribbonText(userRating)}</div>
                         <a href="/detail/${escapeHtml(item.media_type)}/${item.tmdb_id}" class="poster-link">
                             <img src="${escapeHtml(item.poster_path || '/static/img/no-poster.svg')}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
                         </a>
@@ -1119,13 +1406,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <a href="/detail/${escapeHtml(item.media_type)}/${item.tmdb_id}">${escapeHtml(item.title)}</a>
                         </h3>
                         <p class="media-overview">${escapeHtml(item.overview || "")}</p>
-                        <div class="quick-rate-box">
-                            <div class="quick-rate-header">
-                                <span class="rate-label">${watchedHeaderLabel}</span>
-                                <button type="button" class="card-watch-confirm-btn ${watchedBtnCls}">${watchedBtnText}</button>
-                            </div>
-                            <div class="rating-number-bar">${ratingBtnsHtml}</div>
-                        </div>
+                        ${cardActionsHtml(item, watched, userRating)}
                     </div>
                 `;
                 discoverGrid.appendChild(article);
@@ -1145,18 +1426,20 @@ document.addEventListener("DOMContentLoaded", () => {
             params.set("sort_by", discoverState.sortBy);
 
             try {
-                const res = await fetch(`/api/catalog/search?${params.toString()}`);
-                if (!res.ok) return;
-                const data = await res.json();
+                const data = await window.SineMixUI.api(`/api/catalog/search?${params.toString()}`);
                 renderDiscoverCards(data.items || []);
+                document.dispatchEvent(new CustomEvent("smx:search-results", {
+                    detail: { q: discoverState.q, items: data.items || [] },
+                }));
             } catch (err) {
-                console.error("Keşfet arama hatası:", err);
+                document.dispatchEvent(new CustomEvent("smx:search-error", { detail: { message: err.message } }));
             }
         }
 
         function scheduleDiscoverSearch() {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(fetchDiscoverItems, 130);
+            document.dispatchEvent(new CustomEvent("smx:search-start"));
+            searchTimer = setTimeout(fetchDiscoverItems, 300);
         }
 
         if (discoverSearchInput) {
@@ -1320,40 +1603,52 @@ document.addEventListener("DOMContentLoaded", () => {
             keywords = JSON.parse(detailRoot.dataset.keywords || "[]");
         } catch (_) {}
 
-        const ratingBar = document.getElementById("detailRatingBar");
         const saveBtn = document.getElementById("detailSaveWatchlistBtn");
-        const removeBtn = document.getElementById("detailRemoveWatchlistBtn");
+        const saveBtnLabel = document.getElementById("detailWatchBtnLabel");
+        const iconCheck = document.getElementById("detailWatchBtnIconCheck");
+        const iconPlus = document.getElementById("detailWatchBtnIconPlus");
+        const sinemixScoreBadge = document.getElementById("detailSinemixScoreBadge");
         const watchedRibbon = document.getElementById("detailWatchedRibbon");
         const userRatingVal = document.getElementById("detailUserRatingVal");
         const ratePromptLabel = document.getElementById("detailRatePromptLabel");
-        const detailStartInput = document.getElementById("detailWatchStartDateInput");
-        const detailEndInput = document.getElementById("detailWatchEndDateInput");
-        const detailRangeBadge = document.getElementById("detailWatchedRangeBadge");
-        const detailSeasonSelect = document.getElementById("detailSeasonNumberSelect");
-        const detailSeasonPillsRow = document.getElementById("detailSeasonDatesPillsRow");
 
-        if (detailStartInput && !detailStartInput.value) detailStartInput.value = getDefaultTodayDate2026();
-        if (detailEndInput && !detailEndInput.value) detailEndInput.value = detailStartInput?.value || getDefaultTodayDate2026();
+        function syncDetailWatchUI(inList, rating10 = 0, dateLabel = "") {
+            const starTxt = rating10 ? formatFiveScaleFromTen(rating10) : "";
+            detailRoot.dataset.inWatchlist = inList ? "true" : "false";
+            detailRoot.dataset.userRating = inList && rating10 ? String(rating10) : "";
 
-        function updateDetailRangePreview() {
-            if (!detailRangeBadge || !detailStartInput || !detailEndInput) return;
-            detailRangeBadge.textContent = `📅 ${formatTurkishDateRangeClient(detailStartInput.value, detailEndInput.value)}`;
-        }
+            if (saveBtn) {
+                saveBtn.classList.toggle("is-watched-confirmed", inList);
+            }
+            if (saveBtnLabel) {
+                saveBtnLabel.textContent = inList ? "İzledim" : "Listeye Ekle";
+            } else if (saveBtn) {
+                saveBtn.textContent = inList ? "İzledim" : "Listeye Ekle";
+            }
+            if (iconCheck) iconCheck.hidden = !inList;
+            if (iconPlus) iconPlus.hidden = inList;
 
-        if (detailSeasonSelect) {
-            detailSeasonSelect.addEventListener("change", () => {
-                const opt = detailSeasonSelect.selectedOptions[0];
-                if (opt) {
-                    if (detailStartInput && opt.dataset.start) detailStartInput.value = opt.dataset.start;
-                    if (detailEndInput && opt.dataset.end) detailEndInput.value = opt.dataset.end;
+            if (watchedRibbon) watchedRibbon.hidden = !inList;
+            if (sinemixScoreBadge) {
+                sinemixScoreBadge.hidden = !(inList && starTxt);
+            }
+            if (userRatingVal && starTxt) {
+                userRatingVal.textContent = starTxt;
+            }
+            if (ratePromptLabel) {
+                if (inList && mediaType === "movie" && dateLabel) {
+                    ratePromptLabel.textContent = `İzlenme Tarihi: ${dateLabel}`;
+                    ratePromptLabel.hidden = false;
+                } else {
+                    ratePromptLabel.textContent = "";
+                    ratePromptLabel.hidden = true;
                 }
-            });
+            }
         }
 
         let selectedRating = null;
-        const preSelected = ratingBar?.querySelector(".detail-rate-btn.selected");
-        if (preSelected && detailRoot.dataset.inWatchlist === "true") {
-            selectedRating = parseInt(preSelected.dataset.rating || "0", 10) || null;
+        if (detailRoot.dataset.inWatchlist === "true" && detailRoot.dataset.userRating) {
+            selectedRating = parseInt(detailRoot.dataset.userRating, 10) || null;
         }
 
         // Misafir modunda detay sayfası açıldığında geçici listede varsa senkronize et
@@ -1363,41 +1658,27 @@ document.addEventListener("DOMContentLoaded", () => {
             );
             if (guestMatch && guestMatch.user_rating) {
                 selectedRating = Number(guestMatch.user_rating);
-                if (watchedRibbon) watchedRibbon.hidden = false;
-                if (userRatingVal) userRatingVal.textContent = String(selectedRating);
-                if (saveBtn) {
-                    saveBtn.textContent = `✓ İzlendi (${selectedRating}/10)`;
-                    saveBtn.classList.add("is-watched-confirmed");
-                }
-                if (removeBtn) removeBtn.hidden = false;
-                if (ratePromptLabel) {
-                    ratePromptLabel.innerHTML = `✓ İzlendi — Verdiğin Puan: <strong class="gold-text">${selectedRating}/10</strong>:`;
-                }
-                ratingBar?.querySelectorAll(".detail-rate-btn").forEach((b) => {
-                    b.classList.toggle("selected", Number(b.dataset.rating) === selectedRating);
-                });
+                const guestDateLabel = (mediaType === "movie" && guestMatch.has_watched_date && guestMatch.watch_start_date)
+                    ? formatTurkishDateRangeClient(guestMatch.watch_start_date, guestMatch.watch_end_date)
+                    : "";
+                syncDetailWatchUI(true, selectedRating, guestDateLabel);
             }
         }
 
-        async function saveDetailRating(ratingToSave, customSeasonNum = null, customStart = "", customEnd = "") {
-            const effRating = ratingToSave || selectedRating || 8;
-            if (!ratingToSave && !customSeasonNum) {
-                if (ratingBar) {
-                    ratingBar.classList.add("needs-rating-pulse");
-                    setTimeout(() => ratingBar.classList.remove("needs-rating-pulse"), 900);
-                }
-                showToast(`⭐ Lütfen önce "${title}" için 1–10 arası puanınızı seçin, ardından "İzledim" butonuna tıklayın.`);
-                return;
-            }
+        async function saveDetailRating(ratingToSave, dateOptions = null) {
+            if (!ratingToSave) return;
 
-            selectedRating = effRating;
-            const chosenStart = (customStart || detailStartInput?.value || getDefaultTodayDate2026()).trim();
-            const chosenEnd = (customEnd || detailEndInput?.value || chosenStart).trim();
-            const chosenSeason = customSeasonNum || (detailSeasonSelect ? parseInt(detailSeasonSelect.value || "1", 10) : 1);
-            const rangeText = formatTurkishDateRangeClient(chosenStart, chosenEnd);
-            const displayDateLabel = mediaType === "tv" ? `${chosenSeason}. Sezon: ${rangeText}` : rangeText;
+            selectedRating = ratingToSave;
+            const starTxt = formatFiveScaleFromTen(ratingToSave);
+            const wantsDate = Boolean(mediaType === "movie" && dateOptions && dateOptions.hasWatchedDate);
+            const chosenStart = wantsDate ? (dateOptions.startDate || getDefaultTodayDate2026()).trim() : "";
+            const chosenEnd = wantsDate ? (dateOptions.endDate || chosenStart).trim() : "";
+            const displayDateLabel = wantsDate ? formatTurkishDateRangeClient(chosenStart, chosenEnd) : "";
+            const toastDatePart = displayDateLabel ? ` • ${displayDateLabel}` : "";
 
-            updateDetailRangePreview();
+            detailRoot.dataset.hasWatchedDate = wantsDate ? "true" : "false";
+            detailRoot.dataset.watchStart = chosenStart;
+            detailRoot.dataset.watchEnd = chosenEnd;
 
             if (!isAuthenticated) {
                 upsertGuestWatchlistItem({
@@ -1405,33 +1686,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     media_type: mediaType,
                     title: title,
                     poster_path: posterPath,
-                    user_rating: effRating,
+                    user_rating: ratingToSave,
+                    has_watched_date: wantsDate,
                     watch_start_date: chosenStart,
                     watch_end_date: chosenEnd,
                     watched_at: chosenEnd,
-                    season_number: mediaType === "tv" ? chosenSeason : undefined,
                     genres: genres,
                     keywords: keywords,
                 });
-                detailRoot.dataset.inWatchlist = "true";
-                if (watchedRibbon) watchedRibbon.hidden = false;
-                if (userRatingVal) userRatingVal.textContent = String(effRating);
-                if (saveBtn) {
-                    saveBtn.textContent = `✓ İzlendi (${effRating}/10)`;
-                    saveBtn.classList.add("is-watched-confirmed");
-                    saveBtn.classList.remove("is-pending-confirm");
-                }
-                if (removeBtn) removeBtn.hidden = false;
-                if (detailSeasonPillsRow && mediaType === "tv") {
-                    detailSeasonPillsRow.hidden = false;
-                    detailSeasonPillsRow.innerHTML = `<span class="season-date-chip">📺 ${escapeHtml(displayDateLabel)}</span>`;
-                }
-                const seasonChipEl = document.querySelector(`[data-season-label-chip="${chosenSeason}"]`);
-                if (seasonChipEl) seasonChipEl.textContent = displayDateLabel;
-                if (ratePromptLabel) {
-                    ratePromptLabel.innerHTML = `✓ İzlendi (${escapeHtml(displayDateLabel)}) — Verdiğin Puan: <strong class="gold-text">${effRating}/10</strong>:`;
-                }
-                showToast(`✓ "${title}" (${effRating}/10 • ${displayDateLabel}) İzlendi olarak işaretlendi!`);
+                syncDetailWatchUI(true, ratingToSave, displayDateLabel);
+                showToast(`"${title}" (${starTxt}/5${toastDatePart}) izledim olarak işaretlendi.`);
                 return;
             }
 
@@ -1444,11 +1708,11 @@ document.addEventListener("DOMContentLoaded", () => {
                         media_type: mediaType,
                         title: title,
                         poster_path: posterPath,
-                        user_rating: effRating,
+                        user_rating: ratingToSave,
+                        has_watched_date: wantsDate,
                         watch_start_date: chosenStart,
                         watch_end_date: chosenEnd,
                         watched_at: chosenEnd,
-                        season_number: mediaType === "tv" ? chosenSeason : undefined,
                         genres: genres,
                         keywords: keywords,
                     }),
@@ -1456,131 +1720,85 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!res.ok) return;
                 const data = await res.json();
 
-                detailRoot.dataset.inWatchlist = "true";
-                if (watchedRibbon) watchedRibbon.hidden = false;
-                if (userRatingVal) userRatingVal.textContent = String(effRating);
-                if (saveBtn) {
-                    saveBtn.textContent = `✓ İzlendi (${effRating}/10)`;
-                    saveBtn.classList.add("is-watched-confirmed");
-                    saveBtn.classList.remove("is-pending-confirm");
-                }
-                if (removeBtn) removeBtn.hidden = false;
+                const finalDateLabel = (mediaType === "movie" && data.item && data.item.has_watched_date && data.item.watched_date_label)
+                    ? data.item.watched_date_label
+                    : displayDateLabel;
 
-                if (data.item) {
-                    if (detailRangeBadge && data.item.watched_date_label) {
-                        detailRangeBadge.textContent = `📅 ${data.item.watched_date_label}`;
-                    }
-                    if (detailSeasonPillsRow && Array.isArray(data.item.season_watch_dates)) {
-                        detailSeasonPillsRow.hidden = data.item.season_watch_dates.length === 0;
-                        detailSeasonPillsRow.innerHTML = data.item.season_watch_dates
-                            .map((s) => `<span class="season-date-chip">📺 ${escapeHtml(s.label)}</span>`)
-                            .join("");
-                        data.item.season_watch_dates.forEach((s) => {
-                            const chip = document.querySelector(`[data-season-label-chip="${s.season_number}"]`);
-                            if (chip) chip.textContent = s.label;
-                        });
-                    }
-                }
-
-                if (ratePromptLabel) {
-                    ratePromptLabel.innerHTML = `✓ İzlendi (${escapeHtml(displayDateLabel)}) — Verdiğin Puan: <strong class="gold-text">${effRating}/10</strong>:`;
-                }
+                syncDetailWatchUI(true, ratingToSave, finalDateLabel);
                 if (data.stats) updateCounters(data.stats.total);
-                showToast(`✓ "${title}" (${effRating}/10 • ${displayDateLabel}) İzlendi olarak kaydedildi!`);
+                showToast(`"${title}" (${starTxt}/5${toastDatePart}) kaydedildi.`);
             } catch (err) {
                 console.error("Detay sayfası kayıt hatası:", err);
             }
         }
 
-        [detailStartInput, detailEndInput].forEach((inp) => {
-            if (!inp) return;
-            inp.addEventListener("change", () => {
-                updateDetailRangePreview();
-                if (detailRoot.dataset.inWatchlist === "true" && selectedRating) {
-                    saveDetailRating(selectedRating);
-                }
-            });
-        });
+        async function removeDetailFromWatchlist() {
+            const ok = await confirmRemoveFromWatchlist(title);
+            if (!ok) return;
 
-        // Dizi detay sayfasındaki sezon panellerinde yer alan "💾 X. Sezon Tarihini Kaydet" butonları
-        document.querySelectorAll(".btn-save-season-dates").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const sNum = parseInt(btn.dataset.saveSeasonNum || "1", 10);
-                const bar = btn.closest("[data-season-date-bar]");
-                const sStart = bar?.querySelector(".season-panel-start-input")?.value || getDefaultTodayDate2026();
-                const sEnd = bar?.querySelector(".season-panel-end-input")?.value || sStart;
-                saveDetailRating(selectedRating || 8, sNum, sStart, sEnd);
-            });
-        });
+            selectedRating = null;
 
-        if (ratingBar) {
-            ratingBar.querySelectorAll(".detail-rate-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    selectedRating = parseInt(btn.dataset.rating || "0", 10);
-                    ratingBar.querySelectorAll(".detail-rate-btn").forEach((b) => {
-                        b.classList.toggle("selected", b === btn);
-                    });
-                    if (ratePromptLabel) {
-                        ratePromptLabel.innerHTML = `Seçilen Puan: <strong class="gold-text">${selectedRating}/10</strong> — Onaylamak için "İzledim" butonuna tıkla:`;
-                    }
-                    if (saveBtn) {
-                        saveBtn.textContent = `🎬 İzledim (${selectedRating}/10 Onayla)`;
-                        saveBtn.classList.add("is-pending-confirm");
-                        saveBtn.classList.remove("is-watched-confirmed");
-                    }
+            if (!isAuthenticated) {
+                guestWatchlist = guestWatchlist.filter(
+                    (x) => !(Number(x.tmdb_id) === tmdbId && x.media_type === mediaType)
+                );
+                detailRoot.dataset.hasWatchedDate = "false";
+                detailRoot.dataset.watchStart = "";
+                detailRoot.dataset.watchEnd = "";
+                syncDetailWatchUI(false, 0, "");
+                updateCounters(guestWatchlist.length);
+                showToast(`"${title}" geçici listeden çıkarıldı.`);
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/watchlist/${mediaType}/${tmdbId}`, {
+                    method: "DELETE",
                 });
-            });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                detailRoot.dataset.hasWatchedDate = "false";
+                detailRoot.dataset.watchStart = "";
+                detailRoot.dataset.watchEnd = "";
+                syncDetailWatchUI(false, 0, "");
+                if (data.stats) updateCounters(data.stats.total);
+                showToast(`"${title}" izleme listenden çıkarıldı.`);
+            } catch (err) {
+                console.error("Detay sayfası silme hatası:", err);
+            }
         }
 
+        async function openDetailWatchModal() {
+            const currentlyInList = detailRoot.dataset.inWatchlist === "true";
+            const decision = await promptMovieWatchDate({
+                mediaType,
+                title,
+                posterPath,
+                rating: selectedRating || 0,
+                inWatchlist: currentlyInList,
+                existingStart: (mediaType === "movie" && detailRoot.dataset.hasWatchedDate === "true")
+                    ? (detailRoot.dataset.watchStart || "")
+                    : "",
+                existingEnd: (mediaType === "movie" && detailRoot.dataset.hasWatchedDate === "true")
+                    ? (detailRoot.dataset.watchEnd || "")
+                    : "",
+            });
+            if (decision.cancelled) return;
+            if (decision.removeRequested) {
+                await removeDetailFromWatchlist();
+                return;
+            }
+            if (!decision.rating10) return;
+            await saveDetailRating(decision.rating10, decision);
+        }
+
+        // Listeye Ekle / İzledim butonu ve sağ üstteki SineMix Puanım rozeti aynı ekranı açar
         if (saveBtn) {
-            saveBtn.addEventListener("click", () => saveDetailRating(selectedRating));
+            saveBtn.addEventListener("click", openDetailWatchModal);
         }
-
-        if (removeBtn) {
-            removeBtn.addEventListener("click", async () => {
-                selectedRating = null;
-                ratingBar?.querySelectorAll(".detail-rate-btn").forEach((b) => b.classList.remove("selected"));
-
-                if (!isAuthenticated) {
-                    guestWatchlist = guestWatchlist.filter(
-                        (x) => !(Number(x.tmdb_id) === tmdbId && x.media_type === mediaType)
-                    );
-                    updateCounters(guestWatchlist.length);
-                    if (watchedRibbon) watchedRibbon.hidden = true;
-                    if (saveBtn) {
-                        saveBtn.textContent = "🎬 İzledim";
-                        saveBtn.classList.remove("is-watched-confirmed", "is-pending-confirm");
-                    }
-                    removeBtn.hidden = true;
-                    if (ratePromptLabel) {
-                        ratePromptLabel.textContent = '1–10 Arası Puanını Seç ve "İzledim" Butonuna Tıkla:';
-                    }
-                    showToast(`🗑️ "${title}" geçici listeden çıkarıldı.`);
-                    return;
-                }
-
-                try {
-                    const res = await fetch(`/api/watchlist/${mediaType}/${tmdbId}`, {
-                        method: "DELETE",
-                    });
-                    if (!res.ok) return;
-                    const data = await res.json();
-
-                    if (watchedRibbon) watchedRibbon.hidden = true;
-                    if (saveBtn) {
-                        saveBtn.textContent = "🎬 İzledim";
-                        saveBtn.classList.remove("is-watched-confirmed", "is-pending-confirm");
-                    }
-                    removeBtn.hidden = true;
-                    if (ratePromptLabel) {
-                        ratePromptLabel.textContent = '1–10 Arası Puanını Seç ve "İzledim" Butonuna Tıkla:';
-                    }
-                    if (data.stats) updateCounters(data.stats.total);
-                    showToast(`🗑️ "${title}" izleme listenden çıkarıldı.`);
-                } catch (err) {
-                    console.error("Detay sayfası silme hatası:", err);
-                }
-            });
+        if (sinemixScoreBadge) {
+            sinemixScoreBadge.addEventListener("click", openDetailWatchModal);
         }
 
         const openTrailerBtn = document.getElementById("openTrailerModalBtn");
@@ -1613,10 +1831,165 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // =========================================================================
+    // 10. Üyelere Özel "Günün Vaktine Özel Film" Vitrini & Anında Yedek Öneriye Geçiş
+    // =========================================================================
+    const timeSlotMemberCard = document.getElementById("timeSlotMemberCard");
+    if (timeSlotMemberCard && isAuthenticated) {
+        const tsStarsHost = document.getElementById("timeSlotStars");
+        const tsMarkWatchedBtn = document.getElementById("timeSlotMarkWatchedBtn");
+        // Puan isteğe bağlı: seçilmezse null gönderilir
+        const tsStars = tsStarsHost && window.SineMixUI
+            ? window.SineMixUI.starRating(tsStarsHost, { value: null, label: "Günün seansı filmi için puanın" })
+            : null;
+
+        function applyNewTimeSlotMoviePayload(showcase) {
+            if (!showcase || !showcase.movie) return;
+            const m = showcase.movie;
+
+            timeSlotMemberCard.dataset.tmdbId = String(m.tmdb_id);
+            timeSlotMemberCard.dataset.title = m.title || "";
+            timeSlotMemberCard.dataset.poster = m.poster_path || "";
+            timeSlotMemberCard.dataset.genres = JSON.stringify(m.genres || []);
+            timeSlotMemberCard.dataset.keywords = JSON.stringify(m.keywords || []);
+
+            const fallbackBanner = document.getElementById("timeSlotFallbackBanner");
+            const fallbackText = document.getElementById("timeSlotFallbackNoticeText");
+            if (fallbackBanner) {
+                fallbackBanner.hidden = !showcase.is_fallback;
+            }
+            if (fallbackText && showcase.fallback_notice) {
+                fallbackText.textContent = showcase.fallback_notice;
+            }
+
+            const backdropBg = document.getElementById("timeSlotBackdropBg");
+            if (backdropBg) {
+                backdropBg.style.backgroundImage = `url('${m.backdrop_path || m.poster_path || "/static/img/no-poster.svg"}')`;
+            }
+
+            const posterLink = document.getElementById("timeSlotPosterLink");
+            const titleLink = document.getElementById("timeSlotTitleLink");
+            const detailBtn = document.getElementById("timeSlotDetailBtn");
+            const detailUrl = `/detail/movie/${m.tmdb_id}`;
+            if (posterLink) posterLink.href = detailUrl;
+            if (titleLink) {
+                titleLink.href = detailUrl;
+                titleLink.textContent = m.title || "";
+            }
+            if (detailBtn) detailBtn.href = detailUrl;
+
+            const posterImg = document.getElementById("timeSlotPosterImg");
+            if (posterImg) {
+                posterImg.src = m.poster_path || "/static/img/no-poster.svg";
+                posterImg.alt = m.title || "";
+            }
+
+            const scoreEl = document.getElementById("timeSlotScoreText");
+            if (scoreEl) scoreEl.textContent = `⭐ ${m.vote_average} / 10`;
+
+            const yearEl = document.getElementById("timeSlotYearText");
+            if (yearEl) yearEl.textContent = `📅 ${m.release_year}`;
+
+            const genresRow = document.getElementById("timeSlotGenresRow");
+            if (genresRow) {
+                genresRow.innerHTML = (m.genres || [])
+                    .map((g) => `<span class="detail-genre-pill matched">${escapeHtml(g)}</span>`)
+                    .join("");
+            }
+
+            const overviewEl = document.getElementById("timeSlotOverviewText");
+            if (overviewEl) overviewEl.textContent = m.overview || "";
+
+            const whyHeadlineEl = document.getElementById("timeSlotWhyHeadline");
+            if (whyHeadlineEl) whyHeadlineEl.textContent = m.why_watch_headline || "";
+
+            const whyListEl = document.getElementById("timeSlotWhyList");
+            if (whyListEl) {
+                whyListEl.innerHTML = (m.why_watch_points || [])
+                    .map((pt) => `<li>${escapeHtml(pt)}</li>`)
+                    .join("");
+            }
+        }
+
+        if (tsMarkWatchedBtn) {
+            tsMarkWatchedBtn.addEventListener("click", async () => {
+                const tmdbId = parseInt(timeSlotMemberCard.dataset.tmdbId || "0", 10);
+                const title = timeSlotMemberCard.dataset.title || "";
+                const posterPath = timeSlotMemberCard.dataset.poster || "";
+                if (!tmdbId) return;
+
+                let genres = [];
+                let keywords = [];
+                try {
+                    genres = JSON.parse(timeSlotMemberCard.dataset.genres || "[]");
+                } catch (_) {}
+                try {
+                    keywords = JSON.parse(timeSlotMemberCard.dataset.keywords || "[]");
+                } catch (_) {}
+
+                const rating = tsStars && tsStars.value ? tsStars.value : null;
+                const UI = window.SineMixUI;
+                tsMarkWatchedBtn.disabled = true;
+                tsMarkWatchedBtn.setAttribute("aria-busy", "true");
+                tsMarkWatchedBtn.textContent = "Kaydediliyor…";
+
+                try {
+                    const data = await UI.api("/api/watchlist", {
+                        method: "POST",
+                        body: {
+                            tmdb_id: tmdbId,
+                            media_type: "movie",
+                            title,
+                            poster_path: posterPath,
+                            user_rating: rating,
+                            genres,
+                            keywords,
+                        },
+                    });
+                    if (data.stats) {
+                        updateCounters(data.stats.total);
+                        const recsCountEl = document.getElementById("recsWatchlistCountText");
+                        if (recsCountEl) recsCountEl.textContent = String(data.stats.total);
+                    }
+
+                    showToast(`"${title}" izlendi olarak işaretlendi. Sıradaki seans filmin getirildi.`, {
+                        variant: "success",
+                        actionLabel: "Geri al",
+                        onAction: async () => {
+                            try {
+                                const d = await UI.api(`/api/watchlist/movie/${tmdbId}`, { method: "DELETE" });
+                                if (d.stats) updateCounters(d.stats.total);
+                                showToast(`"${title}" izlediklerinden çıkarıldı.`);
+                            } catch (err) {
+                                UI.handleError(err);
+                            }
+                        },
+                    });
+
+                    const newShowcase = await UI.api("/api/recommendations/time-slot-movie");
+                    applyNewTimeSlotMoviePayload(newShowcase);
+                    if (tsStars) tsStars.set(0);
+                } catch (err) {
+                    UI.handleError(err);
+                } finally {
+                    tsMarkWatchedBtn.disabled = false;
+                    tsMarkWatchedBtn.removeAttribute("aria-busy");
+                    tsMarkWatchedBtn.textContent = "✓ İzledim";
+                }
+            });
+        }
+    }
+
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             if (whyModal && !whyModal.hidden) closeWhyRecommendedModal();
             if (requestModal && !requestModal.hidden) closeRequestModal();
+            if (watchDateModal && !watchDateModal.hidden) {
+                finishWatchDateModal({ cancelled: true, starRating: 0, rating10: 0, hasWatchedDate: false, startDate: "", endDate: "" });
+            }
+            if (removeConfirmModal && !removeConfirmModal.hidden) {
+                finishRemoveConfirmModal(false);
+            }
         }
     });
 });

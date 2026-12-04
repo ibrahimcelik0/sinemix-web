@@ -1,0 +1,33 @@
+{#
+    Kart eylem alanı: tek tıkla "✓ İzledim" + (izlendiyse) yıldız puanı göstergesi.
+    Puanlama atlanabilir; tıklayınca JS (main.js → bindMediaCardEvents) hızlı puanlama şeridini açar.
+    Kullanım: {% from "partials/card_actions.html" import card_actions, ribbon_text %}
+#}
+
+{% macro stars_text(rating) -%}
+    {%- if rating -%}★ {{ ('%g' % (rating / 2)) | replace('.', ',') }}{%- else -%}☆ Puan ver{%- endif -%}
+{%- endmacro %}
+
+{% macro ribbon_text(rating) -%}
+    ✓ İzlendi{% if rating %} · ★ {{ ('%g' % (rating / 2)) | replace('.', ',') }}{% endif %}
+{%- endmacro %}
+
+{% macro card_actions(item) -%}
+    {%- set watched = item.in_watchlist -%}
+    {%- set rating = item.user_rating if watched else none -%}
+    <div class="card-actions">
+        <button type="button"
+                class="card-watch-confirm-btn{{ ' is-watched-confirmed' if watched else '' }}"
+                aria-pressed="{{ 'true' if watched else 'false' }}"
+                aria-label="{{ item.title }}: {{ 'izlendi, işareti kaldırmak için tıkla' if watched else 'izledim olarak işaretle' }}">
+            {{ '✓ İzlendi' if watched else '✓ İzledim' }}
+        </button>
+        <button type="button"
+                class="card-rate-btn"
+                {{ '' if watched else 'hidden' }}
+                aria-label="{{ item.title }} için puanını {{ 'değiştir' if rating else 'ver' }}">
+            {{ stars_text(rating) }}
+        </button>
+    </div>
+    <div class="card-quickrate-anchor"></div>
+{%- endmacro %}

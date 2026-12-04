@@ -1,0 +1,91 @@
+/* ==========================================================================
+   SineMix Tasarım Sistemi — Token'lar (Aydınlık / Gündüz Konsepti)
+   Palet: %60 Taş Grisi zemin · %30 Krem yüzey · %10 Koyu Bordo vurgu
+   Tüm renk, boşluk, tipografi, köşe ve gölge değerleri buradan okunur.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ---- Ana palet ---- */
+    --color-bg: #F4F3EF;              /* %60 baskın zemin */
+    --color-surface: #E6E4DD;         /* %30 kart, menü, şerit */
+    --color-surface-raised: #FBFAF7;  /* yüzey üstündeki yükseltilmiş öğe (input, açılır menü) */
+    --color-accent: #8C1D28;          /* %10 vurgu: birincil buton, aktif durum, başlık vurgusu */
+    --color-accent-hover: #A32634;
+    --color-accent-active: #6F1620;
+    --color-on-accent: #FBFAF7;       /* bordo üzerindeki metin (kontrast 8.7:1) */
+
+    /* ---- Gri skala (sıcak taş tonları) ---- */
+    --gray-50:  #FBFAF7;
+    --gray-100: #F4F3EF;
+    --gray-200: #E6E4DD;
+    --gray-300: #D3D0C7;
+    --gray-400: #ADA89D;
+    --gray-500: #6B655E;
+    --gray-600: #4A4540;
+    --gray-700: #33302C;
+    --gray-900: #1D1A17;
+
+    /* ---- Metin (WCAG AA: zemin ve yüzey üzerinde ≥ 4.5:1) ---- */
+    --color-text: #1D1A17;            /* 15.6:1 zemin · 13.6:1 yüzey */
+    --color-text-secondary: #4A4540;  /* 8.5:1 zemin · 7.5:1 yüzey */
+    --color-text-muted: #5E5952;      /* 6.3:1 zemin · 5.5:1 yüzey */
+
+    /* ---- Kenarlık ---- */
+    --color-border: rgba(29, 26, 23, 0.12);
+    --color-border-strong: rgba(29, 26, 23, 0.24);
+
+    /* ---- Durum renkleri (açık zeminde okunabilir koyu tonlar) ---- */
+    --color-success: #1E6B47;
+    --color-danger: #A3262A;
+    --color-info: #1F5A85;
+
+    /* ---- rgba() içinde kullanım için RGB üçlüleri ---- */
+    --rgb-ink: 29, 26, 23;
+    --rgb-bg: 244, 243, 239;
+    --rgb-surface: 230, 228, 221;
+    --rgb-raised: 251, 250, 247;
+    --rgb-accent: 140, 29, 40;
+    --rgb-success: 30, 107, 71;
+    --rgb-danger: 163, 38, 42;
+    --rgb-info: 31, 90, 133;
+
+    /* ---- Tipografi: en fazla 2 font (Poppins + sistem yedeği) ---- */
+    --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --fs-sm: 14px;
+    --fs-md: 16px;
+    --fs-lg: 20px;
+    --fs-xl: 28px;
+    --fs-2xl: 40px;
+    --lh-tight: 1.25;
+    --lh-base: 1.55;
+
+    /* ---- Boşluk: 4 / 8 katları ---- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    /* ---- Köşe yuvarlaklığı ---- */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-pill: 999px;
+
+    /* ---- Gölge (sıcak mürekkep tonlu, yumuşak) ---- */
+    --shadow-sm: 0 1px 2px rgba(29, 26, 23, 0.08);
+    --shadow-md: 0 4px 12px rgba(29, 26, 23, 0.10);
+    --shadow-lg: 0 12px 32px rgba(29, 26, 23, 0.14);
+
+    /* ---- Etkileşim ---- */
+    --focus-ring: 0 0 0 3px rgba(140, 29, 40, 0.35);
+    --transition-fast: 150ms ease;
+    --transition-base: 220ms ease;
+    --tap-min: 44px;
+}

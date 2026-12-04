@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}SineMix - Hoş geldin{% endblock %}
+
+{% block body_class %}page-onboarding{% endblock %}
+
+{% block navbar %}
+    {% include "navbar.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="platform-container onboarding"
+     id="onboardingRoot"
+     data-target="{{ grid.target }}"
+     data-initial-count="{{ grid.selected_count }}"
+     data-next-url="{{ url_for('recommendations.recommendations_page') }}">
+
+    <header class="onboarding__head">
+        <p class="eyebrow">Yaklaşık 1 dakika sürer</p>
+        <h1 class="onboarding__title">İzlediğin yapımları seç</h1>
+        <p class="onboarding__lead">
+            Seçtiklerin zevk profilini oluşturur. Puan vermen gerekmez; dokunman yeterli.
+        </p>
+
+        <div class="onboarding__progress" aria-live="polite">
+            <div class="progress" role="progressbar"
+                 aria-label="Seçim ilerlemesi"
+                 aria-valuemin="0" aria-valuemax="{{ grid.target }}"
+                 aria-valuenow="{{ [grid.selected_count, grid.target]|min }}">
+                <div class="progress__fill" id="obProgressFill"></div>
+            </div>
+            <p class="onboarding__counter" id="obCounterText">
+                {% set remaining = grid.target - grid.selected_count %}
+                {% if remaining > 0 %}
+                    <strong>{{ remaining }} yapım daha seç</strong>, önerilerin hazırlansın
+                {% else %}
+                    <strong>Harika!</strong> Önerilerin hazır.
+                {% endif %}
+            </p>
+        </div>
+    </header>
+
+    <section class="onboarding__genres" aria-labelledby="obGenresTitle">
+        <h2 id="obGenresTitle" class="onboarding__section-title">
+            Sevdiğin türler <span class="text-muted">(isteğe bağlı)</span>
+        </h2>
+        <p class="onboarding__hint">Seçtiğin türlerdeki yapımlar ızgarada öne gelir.</p>
+        <div class="chip-group" role="group" aria-label="Tür tercihleri">
+            {% for genre in grid.genres %}
+                <button type="button"
+                        class="chip"
+                        data-genre="{{ genre }}"
+                        aria-pressed="{{ 'true' if genre in genre_prefs else 'false' }}">
+                    {{ genre }}
+                </button>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section aria-labelledby="obGridTitle">
+        <h2 id="obGridTitle" class="sr-only">Popüler yapımlar</h2>
+        <ul class="onboarding__grid" id="obGrid" role="list">
+            {% for item in grid["items"] %}
+                <li class="onboarding__cell" data-genres="{{ item.genres|join('|') }}" data-order="{{ loop.index0 }}">
+                    <button type="button"
+                            class="ob-card"
+                            aria-pressed="{{ 'true' if item.selected else 'false' }}"
+                            data-tmdb-id="{{ item.tmdb_id }}"
+                            data-media-type="{{ item.media_type }}"
+                            data-title="{{ item.title }}"
+                            data-poster="{{ item.poster_path }}">
+                        <span class="poster ob-card__poster">
+                            <img src="{{ item.poster_path or '/static/img/no-poster.svg' }}"
+                                 alt="" loading="lazy"
+                                 onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
+                            <span class="ob-card__check" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            </span>
+                        </span>
+                        <span class="ob-card__meta">
+                            <span class="ob-card__title">{{ item.title }}</span>
+                            <span class="ob-card__year">
+                                {{ item.release_year }} · {{ 'Dizi' if item.media_type == 'tv' else 'Film' }}
+                            </span>
+                        </span>
+                        <span class="sr-only ob-card__state">{{ 'izlendi olarak seçildi' if item.selected else '' }}</span>
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <div class="action-bar" id="obActionBar">
+        <div class="action-bar__inner">
+            <a href="{{ next_url or url_for('catalog.discover') }}" class="btn-text">Şimdilik atla</a>
+            <button type="button" class="btn-primary" id="obContinueBtn"
+                    {{ 'disabled' if grid.selected_count < 1 else '' }}>
+                Önerilerimi göster
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
+{% endblock %}

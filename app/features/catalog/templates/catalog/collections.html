@@ -8,12 +8,12 @@
 <style>
     .collections-page-header {
         position: relative;
-        padding: 28px 30px;
-        margin-bottom: 30px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, rgba(20, 24, 38, 0.88) 0%, rgba(11, 13, 22, 0.95) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        padding: var(--space-6) var(--space-6);
+        margin-bottom: var(--space-6);
+        border-radius: var(--radius-xl);
+        background: linear-gradient(135deg, rgba(var(--rgb-bg), 0.88) 0%, var(--color-surface) 100%);
+        border: 1px solid rgba(var(--rgb-ink), 0.144);
+        box-shadow: 0 20px 45px rgba(var(--rgb-ink), 0.135);
         overflow: hidden;
     }
 
@@ -24,7 +24,7 @@
         right: -10%;
         width: 420px;
         height: 420px;
-        background: radial-gradient(circle, rgba(245, 197, 24, 0.14) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(var(--rgb-accent), 0.14) 0%, transparent 70%);
         pointer-events: none;
     }
 
@@ -32,51 +32,51 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin: 30px 0 18px;
+        gap: var(--space-3);
+        margin: var(--space-6) 0 var(--space-4);
     }
 
     .collections-section-title {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-size: 1.32rem;
+        gap: var(--space-3);
+        font-size: var(--fs-lg);
         font-weight: 700;
-        color: #f8fafc;
+        color: var(--color-text);
         margin: 0;
         letter-spacing: -0.01em;
     }
 
     .collections-section-sub {
-        font-size: 0.84rem;
-        color: #94a3b8;
+        font-size: var(--fs-sm);
+        color: var(--color-text-muted);
     }
 
     .universe-hub-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-        gap: 22px;
-        margin-bottom: 40px;
+        gap: var(--space-5);
+        margin-bottom: var(--space-7);
     }
 
     /* Sinematik Afiş Kolajlı & İmzalı Evren Kartı */
     .universe-hub-card {
-        --hub-accent: #f5c518;
-        --hub-accent-soft: rgba(245, 197, 24, 0.16);
-        --hub-border: rgba(245, 197, 24, 0.35);
-        --hub-glow: rgba(245, 197, 24, 0.22);
+        --hub-accent: #8C1D28;
+        --hub-accent-soft: rgba(140, 29, 40, 0.10);
+        --hub-border: rgba(140, 29, 40, 0.35);
+        --hub-glow: rgba(140, 29, 40, 0.14);
         position: relative;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         min-height: 270px;
-        border-radius: 18px;
-        padding: 24px;
+        border-radius: var(--radius-xl);
+        padding: var(--space-5);
         text-decoration: none;
-        color: #f8fafc;
-        background: #0c0f1a;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        color: var(--color-text);
+        background: var(--color-surface);
+        border: 1px solid rgba(var(--rgb-ink), 0.16);
+        box-shadow: 0 14px 34px rgba(var(--rgb-ink), 0.135);
         overflow: hidden;
         isolation: isolate;
         transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
@@ -86,65 +86,65 @@
 
     /* Evrene Özel Renk Vurguları */
     .universe-hub-card[data-slug="marvel"] {
-        --hub-accent: #f87171;
-        --hub-accent-soft: rgba(239, 68, 68, 0.18);
-        --hub-border: rgba(239, 68, 68, 0.5);
-        --hub-glow: rgba(239, 68, 68, 0.26);
+        --hub-accent: #A62626;
+        --hub-accent-soft: rgba(166, 38, 38, 0.10);
+        --hub-border: rgba(166, 38, 38, 0.35);
+        --hub-glow: rgba(166, 38, 38, 0.14);
     }
 
     .universe-hub-card[data-slug="star-wars"] {
-        --hub-accent: #38bdf8;
-        --hub-accent-soft: rgba(56, 189, 248, 0.18);
-        --hub-border: rgba(56, 189, 248, 0.5);
-        --hub-glow: rgba(56, 189, 248, 0.26);
+        --hub-accent: #1F5A85;
+        --hub-accent-soft: rgba(31, 90, 133, 0.10);
+        --hub-border: rgba(31, 90, 133, 0.35);
+        --hub-glow: rgba(31, 90, 133, 0.14);
     }
 
     .universe-hub-card[data-slug="dc"] {
-        --hub-accent: #818cf8;
-        --hub-accent-soft: rgba(99, 102, 241, 0.18);
-        --hub-border: rgba(99, 102, 241, 0.52);
-        --hub-glow: rgba(99, 102, 241, 0.26);
+        --hub-accent: #433896;
+        --hub-accent-soft: rgba(67, 56, 150, 0.10);
+        --hub-border: rgba(67, 56, 150, 0.35);
+        --hub-glow: rgba(67, 56, 150, 0.14);
     }
 
     .universe-hub-card[data-slug="fantasy-worlds"] {
-        --hub-accent: #34d399;
-        --hub-accent-soft: rgba(16, 185, 129, 0.18);
-        --hub-border: rgba(52, 211, 153, 0.5);
-        --hub-glow: rgba(16, 185, 129, 0.25);
+        --hub-accent: #1E6B47;
+        --hub-accent-soft: rgba(30, 107, 71, 0.10);
+        --hub-border: rgba(30, 107, 71, 0.35);
+        --hub-glow: rgba(30, 107, 71, 0.14);
     }
 
     .universe-hub-card[data-slug="twd"] {
-        --hub-accent: #fb923c;
-        --hub-accent-soft: rgba(249, 115, 22, 0.18);
-        --hub-border: rgba(249, 115, 22, 0.5);
-        --hub-glow: rgba(249, 115, 22, 0.24);
+        --hub-accent: #9A4812;
+        --hub-accent-soft: rgba(154, 72, 18, 0.10);
+        --hub-border: rgba(154, 72, 18, 0.35);
+        --hub-glow: rgba(154, 72, 18, 0.14);
     }
 
     .universe-hub-card[data-slug="pixar"] {
-        --hub-accent: #facc15;
-        --hub-accent-soft: rgba(250, 204, 21, 0.18);
-        --hub-border: rgba(250, 204, 21, 0.5);
-        --hub-glow: rgba(250, 204, 21, 0.24);
+        --hub-accent: #7D5A0A;
+        --hub-accent-soft: rgba(125, 90, 10, 0.10);
+        --hub-border: rgba(125, 90, 10, 0.35);
+        --hub-glow: rgba(125, 90, 10, 0.14);
     }
 
     .universe-hub-card[data-slug="walt-disney"] {
-        --hub-accent: #2dd4bf;
-        --hub-accent-soft: rgba(45, 212, 191, 0.18);
-        --hub-border: rgba(45, 212, 191, 0.5);
-        --hub-glow: rgba(45, 212, 191, 0.25);
+        --hub-accent: #116964;
+        --hub-accent-soft: rgba(17, 105, 100, 0.10);
+        --hub-border: rgba(17, 105, 100, 0.35);
+        --hub-glow: rgba(17, 105, 100, 0.14);
     }
 
     .universe-hub-card[data-slug="dreamworks-family"] {
-        --hub-accent: #c084fc;
-        --hub-accent-soft: rgba(192, 132, 252, 0.18);
-        --hub-border: rgba(192, 132, 252, 0.5);
-        --hub-glow: rgba(192, 132, 252, 0.25);
+        --hub-accent: #6E328C;
+        --hub-accent-soft: rgba(110, 50, 140, 0.10);
+        --hub-border: rgba(110, 50, 140, 0.35);
+        --hub-glow: rgba(110, 50, 140, 0.14);
     }
 
     .universe-hub-card:hover {
         transform: translateY(-5px);
         border-color: var(--hub-border);
-        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 28px var(--hub-glow);
+        box-shadow: 0 20px 44px rgba(var(--rgb-ink), 0.18), 0 0 28px var(--hub-glow);
     }
 
     /* Arka Plan 3-4 Poster Kolajı */
@@ -153,7 +153,7 @@
         inset: 0;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 3px;
+        gap: var(--space-1);
         z-index: -2;
         opacity: 0.34;
         filter: saturate(1.12) contrast(1.05);
@@ -177,9 +177,8 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background:
-            radial-gradient(circle at 88% 14%, var(--hub-accent-soft), transparent 55%),
-            linear-gradient(180deg, rgba(10, 12, 20, 0.52) 0%, rgba(10, 12, 20, 0.86) 52%, rgba(9, 11, 18, 0.98) 100%);
+        background: radial-gradient(circle at 88% 14%, var(--hub-accent-soft), transparent 55%),
+            linear-gradient(180deg, rgba(var(--rgb-surface), 0.78) 0%, rgba(var(--rgb-surface), 0.92) 52%, rgba(var(--rgb-surface), 0.97) 100%);
     }
 
     /* Üst Bar: İkon & Yapım Sayısı Rozetleri */
@@ -187,8 +186,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 16px;
+        gap: var(--space-3);
+        margin-bottom: var(--space-4);
     }
 
     .hub-icon-badge {
@@ -197,37 +196,37 @@
         justify-content: center;
         width: 48px;
         height: 48px;
-        border-radius: 14px;
-        font-size: 1.65rem;
-        background: rgba(15, 18, 30, 0.72);
+        border-radius: var(--radius-lg);
+        font-size: var(--fs-xl);
+        background: rgba(var(--rgb-bg), 0.72);
         border: 1px solid var(--hub-border);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 18px rgba(var(--rgb-ink), 0.105);
         backdrop-filter: blur(8px);
     }
 
     .hub-badges-group {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--space-2);
         flex-wrap: wrap;
         justify-content: flex-end;
     }
 
     .hub-order-badge {
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 0.73rem;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-pill);
+        font-size: var(--fs-sm);
         font-weight: 600;
-        background: rgba(15, 18, 30, 0.78);
-        color: #cbd5e1;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(var(--rgb-bg), 0.78);
+        color: var(--color-text-secondary);
+        border: 1px solid rgba(var(--rgb-ink), 0.192);
         backdrop-filter: blur(6px);
     }
 
     .hub-count-pill {
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-pill);
+        font-size: var(--fs-sm);
         font-weight: 700;
         background: var(--hub-accent-soft);
         color: var(--hub-accent);
@@ -237,29 +236,29 @@
 
     /* Orta Gövde: Başlık, Tagline ve Kısa Rehber Özeti */
     .hub-card-body {
-        margin-bottom: 18px;
+        margin-bottom: var(--space-4);
     }
 
     .hub-card-title {
-        font-size: 1.32rem;
+        font-size: var(--fs-lg);
         font-weight: 800;
-        color: #ffffff;
-        margin: 0 0 6px;
+        color: var(--color-text);
+        margin: 0 0 var(--space-2);
         letter-spacing: -0.01em;
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+        text-shadow: none;
     }
 
     .hub-card-tagline {
-        font-size: 0.9rem;
+        font-size: var(--fs-sm);
         font-weight: 600;
         color: var(--hub-accent);
-        margin: 0 0 10px;
+        margin: 0 0 var(--space-3);
         line-height: 1.4;
     }
 
     .hub-card-guide-preview {
-        font-size: 0.82rem;
-        color: #cbd5e1;
+        font-size: var(--fs-sm);
+        color: var(--color-text-secondary);
         line-height: 1.5;
         margin: 0;
         display: -webkit-box;
@@ -274,9 +273,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding-top: 14px;
-        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        gap: var(--space-3);
+        padding-top: var(--space-4);
+        border-top: 1px solid rgba(var(--rgb-ink), 0.144);
     }
 
     .hub-mini-thumbs {
@@ -287,11 +286,11 @@
     .hub-mini-thumbs img {
         width: 28px;
         height: 40px;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         object-fit: cover;
-        border: 1.5px solid rgba(15, 18, 30, 0.95);
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-        margin-left: -8px;
+        border: 1.5px solid var(--color-border-strong);
+        box-shadow: 0 3px 8px rgba(var(--rgb-ink), 0.135);
+        margin-left: calc(-1 * var(--space-2));
         transition: transform 0.2s ease;
     }
 
@@ -306,14 +305,14 @@
     .hub-explore-cta {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 7px 14px;
-        border-radius: 10px;
-        font-size: 0.83rem;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-md);
+        font-size: var(--fs-sm);
         font-weight: 700;
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: var(--color-text);
+        background: rgba(var(--rgb-ink), 0.072);
+        border: 1px solid rgba(var(--rgb-ink), 0.224);
         transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
         white-space: nowrap;
     }
@@ -342,12 +341,12 @@
     <!-- Üst Sinematik Vitrin Başlığı -->
     <header class="collections-page-header">
         <div class="hero-left">
-            <span class="api-status-pill" style="margin-bottom: 10px; display: inline-flex;">
+            <span class="api-status-pill page-eyebrow">
                 <span class="status-dot live"></span>
                 Disney+ & Apple TV+ Kürasyonu • Kronolojik İzleme Rehberleri
             </span>
-            <h1 class="section-main-title" style="margin-bottom: 6px;">🌌 Sinema Evrenleri & Stüdyo Koleksiyonları</h1>
-            <p style="color: #94a3b8; font-size: 0.94rem; margin: 0; max-width: 760px;">
+            <h1 class="section-main-title page-title">🌌 Sinema Evrenleri & Stüdyo Koleksiyonları</h1>
+            <p class="page-lead">
                 Hangi evrene nereden başlayacağını keşfet, kronolojik izleme sırasını takip et ve her evrendeki kişisel ilerlemeni adım adım tamamla.
             </p>
         </div>

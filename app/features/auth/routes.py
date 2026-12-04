@@ -27,6 +27,18 @@ auth_bp = Blueprint(
 )
 
 
+def _post_login_redirect_url(next_url: str = "") -> str:
+    """Doğrulama sonrası hedef: izleme listesi 5 yapımdan azsa önce onboarding (cold start) ekranı."""
+    from app.features.onboarding.services import needs_onboarding
+    from app.features.watchlist.repository import WatchlistRepository
+
+    user = get_current_user()
+    safe_next = _get_safe_next_url(next_url)
+    if user and needs_onboarding(len(WatchlistRepository.get_all(user_id=user["id"]))):
+        return url_for("onboarding.start", next=safe_next)
+    return safe_next
+
+
 def _get_safe_next_url(raw_next: str = "", default_endpoint: str = "catalog.discover") -> str:
     """Giriş sonrası yönlendirilecek güvenli `next` adresini döndürür."""
     candidate = (
@@ -181,7 +193,7 @@ def verify():
 
         _clear_pending_otp_session()
         flash(result.get("message", "Hoş geldiniz!"), "success")
-        return redirect(_get_safe_next_url(next_url))
+        return redirect(_post_login_redirect_url(next_url))
 
     if not email:
         flash("Lütfen önce e-posta adresinizi girerek 6 haneli doğrulama kodu isteyin.", "info")
@@ -261,7 +273,7 @@ def api_verify_otp():
 
     _clear_pending_otp_session()
     flash(result.get("message", "Oturum açıldı!"), "success")
-    result["redirect_url"] = _get_safe_next_url(next_url)
+    result["redirect_url"] = _post_login_redirect_url(next_url)
     return jsonify(result), 200
 
 

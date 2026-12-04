@@ -26,7 +26,7 @@
     </ul>
 
     <div class="navbar-right-cluster">
-        <a href="{{ url_for('catalog.collections') }}" class="btn-request-content" style="text-decoration: none;">
+        <a href="{{ url_for('catalog.collections') }}" class="btn-request-content">
             🌌 Sinema Evrenleri
         </a>
 
@@ -130,7 +130,7 @@
             <div class="request-form-row">
                 <div class="auth-form-group">
                     <label for="reqTypeSelect">Türü</label>
-                    <select id="reqTypeSelect" name="media_type" class="filter-select" style="width: 100%; padding: 12px 14px;">
+                    <select id="reqTypeSelect" name="media_type" class="filter-select u-w-full">
                         <option value="Film" selected>🎬 Film</option>
                         <option value="Dizi">📺 Dizi</option>
                         <option value="Animasyon">✨ Animasyon / Anime</option>
@@ -168,4 +168,122 @@
     </div>
 </div>
 
-<div id="toastNotification" class="toast-notification" hidden></div>
+<!-- Düzenli "İzledim" Onay Ekranı (1–5 Puan + Yalnızca Filmler İçin İsteğe Bağlı Tarih) -->
+<div id="movieWatchDateModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="watchDateModalTitle" hidden>
+    <div class="glass-modal-dialog watch-date-modal-dialog">
+        <div class="wd-modal-header">
+            <img id="watchDateModalPoster" src="/static/img/no-poster.svg" alt="" class="watch-date-modal-poster">
+            <div class="watch-date-modal-movie-meta">
+                <span id="watchDateModalKicker" class="watch-date-modal-kicker">FİLM • İZLEDİM ONAYI</span>
+                <h3 id="watchDateModalTitle" class="watch-date-modal-title">Film Adı</h3>
+                <span id="watchDateModalRatingPill" class="watch-date-modal-rating-pill">Puan seç (1–5)</span>
+            </div>
+            <button type="button" id="closeWatchDateModalBtn" class="wd-modal-close-btn" aria-label="Pencereyi Kapat">×</button>
+        </div>
+
+        <div class="wd-modal-body">
+            <!-- 1. İnteraktif 5 Yıldızlı Puanlama -->
+            <div class="wd-rating-section" id="watchDateRatingSection">
+                <div class="wd-section-head">
+                    <span class="wd-section-label">Puanın</span>
+                    <span id="watchDateStarMeaning" class="wd-star-meaning">Yıldız seç</span>
+                </div>
+                <div class="wd-star-row" id="watchDateStarGrid" role="radiogroup" aria-label="1 ile 5 arası yıldız puanı ver">
+                    {% for s in range(1, 6) %}
+                        <button type="button"
+                                class="wd-star-btn"
+                                data-star="{{ s }}"
+                                aria-label="{{ s }} / 5 yıldız"
+                                aria-pressed="false">
+                            <svg class="wd-star-svg" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 2.4l2.92 5.92 6.53.95-4.73 4.61 1.12 6.5L12 17.3l-5.84 3.08 1.12-6.5-4.73-4.61 6.53-.95L12 2.4z"/>
+                            </svg>
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 2. İsteğe Bağlı Tarih Ekleme (Yalnızca Filmler İçin Görünür; Dizilerde Gizli) -->
+            <div class="wd-date-section" id="watchDateDateSection">
+                <div class="wd-section-head">
+                    <span class="wd-section-label">İzlenme Tarihi</span>
+                    <span class="wd-section-hint">İsteğe bağlı</span>
+                </div>
+
+                <div class="wd-mode-grid" role="radiogroup" aria-label="Tarih Seçeneği">
+                    <button type="button" id="watchDateChooseNoBtn" class="wd-mode-card is-selected" aria-pressed="true">
+                        <span class="wd-mode-title">Tarihsiz Kaydet</span>
+                        <span class="wd-mode-desc">Sadece puanımla ekle</span>
+                    </button>
+                    <button type="button" id="watchDateChooseYesBtn" class="wd-mode-card" aria-pressed="false">
+                        <span class="wd-mode-title">Tarih Seç</span>
+                        <span class="wd-mode-desc">İzlediğim tarihi belirle</span>
+                    </button>
+                </div>
+
+                <div id="watchDatePickerStep" class="watch-date-picker-step" hidden>
+                    <div class="watch-date-field">
+                        <label for="watchDateModalStartInput">İzleme Tarihi</label>
+                        <input type="date"
+                               id="watchDateModalStartInput"
+                               class="watched-date-input watch-date-modal-input"
+                               min="2020-01-01"
+                               max="2026-12-31">
+                    </div>
+
+                    <div class="watch-date-preview-line">
+                        <span class="watch-date-preview-label">Seçilen Tarih</span>
+                        <strong id="watchDateModalPreviewText" class="wd-preview-val">Bugün</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wd-modal-footer wd-modal-footer--split">
+            <button type="button" id="watchDateRemoveBtn" class="wd-footer-remove-link" hidden>
+                Listeden Çıkar
+            </button>
+            <div class="wd-modal-footer-right">
+                <button type="button" id="watchDateCancelBtn" class="wd-footer-btn wd-btn-cancel">
+                    Vazgeç
+                </button>
+                <button type="button" id="watchDateConfirmSaveBtn" class="wd-footer-btn wd-btn-confirm">
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Listeden Çıkarma Onay Ekranı -->
+<div id="removeWatchlistConfirmModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="removeConfirmTitle" hidden>
+    <div class="glass-modal-dialog watch-date-modal-dialog remove-confirm-dialog">
+        <div class="wd-modal-header remove-confirm-header">
+            <div class="watch-date-modal-movie-meta">
+                <span class="watch-date-modal-kicker">İZLEME LİSTESİ</span>
+                <h3 id="removeConfirmTitle" class="watch-date-modal-title">Listeden Çıkar</h3>
+            </div>
+            <button type="button" id="closeRemoveConfirmModalBtn" class="wd-modal-close-btn" aria-label="Pencereyi Kapat">×</button>
+        </div>
+
+        <div class="wd-modal-body">
+            <p id="removeConfirmMessage" class="remove-confirm-message">
+                Bu yapımı izleme listenden çıkarmak istediğine emin misin?
+            </p>
+            <p class="remove-confirm-note">
+                Verdiğin puan ve varsa izlenme tarihi de kaldırılacak.
+            </p>
+        </div>
+
+        <div class="wd-modal-footer">
+            <button type="button" id="removeConfirmApproveBtn" class="wd-footer-btn wd-btn-cancel">
+                Evet, Çıkar
+            </button>
+            <button type="button" id="removeConfirmCancelBtn" class="wd-footer-btn wd-btn-confirm">
+                Vazgeç
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="toastNotification" class="toast-notification" role="status" aria-live="polite" hidden></div>

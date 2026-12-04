@@ -24,6 +24,7 @@ from collections import defaultdict
 import math
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from app.core.utils import rating_or
 from app.features.catalog.repository import CatalogRepository, extract_genre_names
 from app.features.watchlist.repository import WatchlistRepository
 
@@ -88,7 +89,7 @@ def build_user_interest_profile(watchlist_items: Optional[List[Dict[str, Any]]] 
     format_counts: Dict[str, int] = {"movie": 0, "tv": 0}
 
     for item in watchlist_items:
-        rating = int(item.get("user_rating", 7))
+        rating = rating_or(item, 7)
         weight = _rating_to_weight(rating)
         m_type = str(item.get("media_type", "movie")).lower()
         if m_type not in ("movie", "tv"):
@@ -256,8 +257,8 @@ def get_personalized_recommendations(
 
     # Yüksek puanlı (7-10) izlenen yapımları referans tohum olarak hazırla
     high_rated_watched = sorted(
-        [w for w in watchlist_items if int(w.get("user_rating", 0)) >= 7],
-        key=lambda x: int(x.get("user_rating", 0)),
+        [w for w in watchlist_items if rating_or(w, 0) >= 7],
+        key=lambda x: rating_or(x, 0),
         reverse=True,
     )
 
@@ -310,7 +311,7 @@ def get_personalized_recommendations(
             if len(shared_g) >= 2 or (len(shared_g) >= 1 and (len(shared_k) >= 1 or seed.get("media_type") == c_type)):
                 seed_sources.append({
                     "title": seed.get("title", ""),
-                    "rating": int(seed.get("user_rating", 8)),
+                    "rating": rating_or(seed, 8),
                 })
             if len(seed_sources) >= 2:
                 break
@@ -443,8 +444,8 @@ def evaluate_single_item_match(item: Dict[str, Any]) -> Dict[str, Any]:
             matched_keywords.append(kw)
 
     seed_sources: List[Dict[str, Any]] = []
-    for w_item in sorted(watchlist_items, key=lambda x: int(x.get("user_rating", 0)), reverse=True):
-        if int(w_item.get("user_rating", 0)) < 7:
+    for w_item in sorted(watchlist_items, key=lambda x: rating_or(x, 0), reverse=True):
+        if rating_or(w_item, 0) < 7:
             continue
         if int(w_item.get("tmdb_id", 0)) == int(item.get("tmdb_id", -1)):
             continue
@@ -453,7 +454,7 @@ def evaluate_single_item_match(item: Dict[str, Any]) -> Dict[str, Any]:
         if (w_genres & set(c_genres)) or (w_kws & set(c_keywords)):
             seed_sources.append({
                 "title": w_item.get("title", ""),
-                "rating": int(w_item.get("user_rating", 8)),
+                "rating": rating_or(w_item, 8),
             })
         if len(seed_sources) >= 2:
             break
@@ -490,4 +491,338 @@ def evaluate_single_item_match(item: Dict[str, Any]) -> Dict[str, Any]:
         "matched_keywords": matched_keywords[:5],
         "seed_sources": seed_sources,
         "why_recommended": why_recommended,
+    }
+
+
+
+# ==============================================================================
+# GÜNÜN VAKTİNE ÖZEL FİLM SİSTEMİ (00:00, 08:00, 16:00 • Yalnızca Üyelere Özel)
+# ==============================================================================
+
+from datetime import datetime, timedelta
+import hashlib
+
+
+TIME_SLOTS_METADATA: Dict[int, Dict[str, str]] = {
+    0: {
+        "slot_index": "0",
+        "hours_range": "00:00 – 07:59",
+        "badge": "🌙 Gece Seansı",
+        "title": "Gece Yarısı Sineması",
+        "subtitle": "Gecenin sessizliğinde atmosferiyle içine çeken, derin ve sürükleyici gece kuşağı seçkisi.",
+        "slot_reason_suffix": "Gece kuşağının dingin atmosferinde tek oturuşta içine çekecek sürükleyici bir anlatım sunuyor.",
+    },
+    1: {
+        "slot_index": "1",
+        "hours_range": "08:00 – 15:59",
+        "badge": "☀️ Güne Başlarken",
+        "title": "Sabah & Gün İçi Seansı",
+        "subtitle": "Günün enerjisini yükselten, güçlü kurgusu ve temposuyla öne çıkan açılış filmi.",
+        "slot_reason_suffix": "Yüksek temposu ve akıcı kurgusuyla günün açılış seansı için ideal bir sinema deneyimi vadediyor.",
+    },
+    2: {
+        "slot_index": "2",
+        "hours_range": "16:00 – 23:59",
+        "badge": "🍿 Akşam Kafa Dağıtmalık",
+        "title": "Akşamüstü & Geceye Doğru",
+        "subtitle": "Günün yorgunluğunu unutturacak, sinematik kalitesi yüksek akşam seansı başyapıtı.",
+        "slot_reason_suffix": "Günün yorgunluğunu geride bırakıp sinematik bir dünyaya adım atmak için biçilmiş kaftan.",
+    },
+}
+
+
+def resolve_time_slot_info(target_dt: Optional[datetime] = None) -> Dict[str, Any]:
+    """
+    Sunucu saatine göre günü 3 doğal zaman dilimine böler (geri sayım sayacı olmadan):
+    - 00:00 – 07:59 -> Slot 0 (Gece Seansı)
+    - 08:00 – 15:59 -> Slot 1 (Güne Başlarken)
+    - 16:00 – 23:59 -> Slot 2 (Akşam Kafa Dağıtmalık)
+    """
+    now = target_dt or datetime.now()
+    hour = now.hour
+    if 0 <= hour < 8:
+        slot_idx = 0
+    elif 8 <= hour < 16:
+        slot_idx = 1
+    else:
+        slot_idx = 2
+
+    date_str = now.strftime("%Y-%m-%d")
+    meta = TIME_SLOTS_METADATA[slot_idx]
+    return {
+        "date_str": date_str,
+        "slot_index": slot_idx,
+        "seed_key": f"{date_str}_slot_{slot_idx}",
+        "badge": meta["badge"],
+        "title": meta["title"],
+        "subtitle": meta["subtitle"],
+        "slot_reason_suffix": meta["slot_reason_suffix"],
+    }
+
+
+def _deterministic_index_from_seed(seed_key: str, modulo: int) -> int:
+    if modulo <= 1:
+        return 0
+    digest = hashlib.sha256(seed_key.encode("utf-8")).hexdigest()
+    return int(digest[:16], 16) % modulo
+
+
+def _select_slot_primary_movie(
+    movies_pool: List[Dict[str, Any]],
+    target_dt: Optional[datetime] = None,
+) -> Tuple[Optional[Dict[str, Any]], Dict[str, Any]]:
+    """
+    `tarih + zaman_dilimi_indeksi` (örn. '2026-11-28_slot_2') seed'ini kullanarak
+    `data/catalog.json` içindeki filmler arasından tüm üyeler için ortak 'Günün Vakti Filmi'ni seçer.
+    Son 5 gündeki (15 önceki seanstaki) filmleri tekrarlamamaya özen gösterir.
+    """
+    slot_info = resolve_time_slot_info(target_dt)
+    if not movies_pool:
+        return None, slot_info
+
+    # Deterministik sıra için tmdb_id'ye göre sabit sırala
+    sorted_movies = sorted(movies_pool, key=lambda m: int(m.get("tmdb_id", 0)))
+    pool_size = len(sorted_movies)
+
+    base_dt = target_dt or datetime.now()
+    base_date = datetime(base_dt.year, base_dt.month, base_dt.day)
+
+    # Son 5 günün (15 seansın) seçilen film ID'lerini sırayla hesapla ki tekrara düşmesin
+    recent_picked_ids: Set[int] = set()
+    for day_offset in range(5, 0, -1):
+        past_date_str = (base_date - timedelta(days=day_offset)).strftime("%Y-%m-%d")
+        for s_idx in (0, 1, 2):
+            p_seed = f"{past_date_str}_slot_{s_idx}"
+            idx = _deterministic_index_from_seed(p_seed, pool_size)
+            for step in range(pool_size):
+                cand = sorted_movies[(idx + step) % pool_size]
+                cid = int(cand["tmdb_id"])
+                if cid not in recent_picked_ids or len(recent_picked_ids) >= pool_size - 1:
+                    recent_picked_ids.add(cid)
+                    break
+
+    # Bugünün önceki seanslarını da tekrarsız listeye ekle
+    today_str = slot_info["date_str"]
+    current_slot_idx = int(slot_info["slot_index"])
+    for prev_s in range(current_slot_idx):
+        p_seed = f"{today_str}_slot_{prev_s}"
+        idx = _deterministic_index_from_seed(p_seed, pool_size)
+        for step in range(pool_size):
+            cand = sorted_movies[(idx + step) % pool_size]
+            cid = int(cand["tmdb_id"])
+            if cid not in recent_picked_ids or len(recent_picked_ids) >= pool_size - 1:
+                recent_picked_ids.add(cid)
+                break
+
+    # Şu anki seansın ana filmini seç
+    current_seed = slot_info["seed_key"]
+    start_idx = _deterministic_index_from_seed(current_seed, pool_size)
+    chosen_movie = sorted_movies[start_idx]
+    for step in range(pool_size):
+        cand = sorted_movies[(start_idx + step) % pool_size]
+        if int(cand["tmdb_id"]) not in recent_picked_ids:
+            chosen_movie = cand
+            break
+
+    return dict(chosen_movie), slot_info
+
+
+def _build_why_watch_content(
+    movie: Dict[str, Any],
+    slot_info: Dict[str, Any],
+    is_fallback: bool = False,
+    matched_favorite_genres: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """
+    Seçilen film için katalogdaki tür, yönetmen, oyuncu kadrosu, TMDB/IMDb puanı ve
+    seans atmosferinden dinamik olarak 1 vurucu özet cümle ve 3 maddelik 'Neden İzlenmeli?'
+    notu üretir.
+    """
+    genres = [str(g).strip() for g in (movie.get("genres") or []) if str(g).strip()]
+    genre_label = " & ".join(genres[:2]) if genres else "Sinema"
+    vote_avg = float(movie.get("vote_average") or 8.0)
+    release_year = movie.get("release_year") or 2022
+    director = (movie.get("director") or "").strip()
+    keywords = [str(k).strip() for k in (movie.get("keywords") or []) if str(k).strip()]
+
+    quality_adj = (
+        "tek oturuşta içine çeken kült bir başyapıt"
+        if vote_avg >= 8.3
+        else ("yüksek temposu ve güçlü atmosferiyle öne çıkan seçkin bir yapım" if vote_avg >= 7.7 else "sürükleyici kurgusuyla dikkat çeken etkileyici bir film")
+    )
+
+    headline = (
+        f"Zekice kurgulanmış {genre_label.lower()} atmosferi, sürükleyici temposu ve "
+        f"⭐ {vote_avg} puanıyla {quality_adj}."
+    )
+
+    points: List[str] = []
+
+    # Madde 1: Tür, Tema ve Atmosfer
+    if keywords:
+        kw_sample = ", ".join(f"#{k}" for k in keywords[:3])
+        points.append(
+            f"🎭 Tür & Atmosfer: {genre_label} dinamiklerini ({kw_sample}) güçlü bir hikaye örgüsüyle harmanlıyor."
+        )
+    else:
+        points.append(
+            f"🎭 Tür & Atmosfer: {genre_label} türünün en iyi örneklerinden biri olarak izleyiciyi ilk dakikadan itibaren içine çekiyor."
+        )
+
+    # Madde 2: Yönetmen / Kadro & İzleyici Puanı
+    if director and director.lower() != "belirtilmemiş":
+        points.append(
+            f"🎬 Sinematik İmza & Kalite: {director} rejisi ve ⭐ {vote_avg}/10 izleyici puanıyla ({release_year}) sinematik kalitesini kanıtlıyor."
+        )
+    else:
+        points.append(
+            f"🎬 Sinematik Kalite & Puan: ⭐ {vote_avg}/10 TMDB/IMDb puanı ve {release_year} yapımı görsel anlatımıyla yüksek beğeni topluyor."
+        )
+
+    # Madde 3: Seans Uyumu veya Kişisel Yedek Eşleşme Gerekçesi
+    if is_fallback and matched_favorite_genres:
+        fav_str = " & ".join(matched_favorite_genres[:2])
+        points.append(
+            f"🎯 Sana Özel Seçim: İzleme geçmişinde yüksek puan verdiğin {fav_str} türleriyle doğrudan örtüşüyor."
+        )
+    else:
+        points.append(f"✨ Bu Seans İçin Neden İdeal? {slot_info.get('slot_reason_suffix', '')}")
+
+    return {
+        "headline": headline,
+        "points": points,
+    }
+
+
+def get_time_of_day_movie_showcase(
+    current_user: Optional[Dict[str, Any]] = None,
+    watchlist_items: Optional[List[Dict[str, Any]]] = None,
+    target_dt: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """
+    Günün Vaktine Özel Film Vitrin Verisini Üretir:
+    - Yalnızca giriş yapmış (`current_user` dolu) üyelere açıktır.
+    - Misafir modunda (`current_user is None`) film ve 'Neden İzlenmeli?' verilerini kesinlikle
+      döndürmez; yalnızca kilitli vitrin bilgilerini (`is_authenticated: False`) döndürür.
+    - Üye o vaktin ana filmini daha önce izlemişse:
+      * `is_fallback: True` ve samimi bilgi mesajını döndürür,
+      * Üyenin henüz izlemediği filmler arasından sevdiği türlere ve aynı zaman dilimi seed'ine
+        göre ona özel alternatif bir film seçer.
+    """
+    slot_info = resolve_time_slot_info(target_dt)
+
+    # Misafir Kısıtlaması: Giriş yapmamış ziyaretçilere film veya Neden İzlenmeli içeriği gönderilmez
+    if not current_user:
+        return {
+            "is_authenticated": False,
+            "slot": slot_info,
+            "locked_message": (
+                "Bu özel seans önerileri yalnızca SineMix üyelerine açıktır. "
+                "Sana özel günlük film seçkilerini ve 'Neden İzlenmeli?' notlarını görmek için giriş yap veya ücretsiz katıl."
+            ),
+            "movie": None,
+        }
+
+    if watchlist_items is None:
+        watchlist_items = WatchlistRepository.get_all(user_id=str(current_user.get("id", "")))
+
+    all_catalog = CatalogRepository.get_all()
+    movies_only = [
+        item for item in all_catalog
+        if str(item.get("media_type", "movie")).lower() == "movie"
+    ]
+    # Yüksek kaliteli filmlere öncelik ver (en az 30 film varsa vote_average >= 7.0)
+    quality_movies = [m for m in movies_only if float(m.get("vote_average") or 0) >= 7.0]
+    candidate_pool = quality_movies if len(quality_movies) >= 25 else movies_only
+
+    primary_movie, slot_info = _select_slot_primary_movie(candidate_pool, target_dt=target_dt)
+    if not primary_movie:
+        return {
+            "is_authenticated": True,
+            "slot": slot_info,
+            "movie": None,
+        }
+
+    watched_movie_ids: Set[int] = {
+        int(w.get("tmdb_id", 0))
+        for w in (watchlist_items or [])
+        if str(w.get("media_type", "movie")).lower() == "movie" and w.get("tmdb_id")
+    }
+
+    primary_id = int(primary_movie["tmdb_id"])
+    is_fallback = False
+    fallback_notice = ""
+    watched_primary_title = ""
+    selected_movie = primary_movie
+    matched_fav_genres: List[str] = []
+
+    if primary_id in watched_movie_ids:
+        # Kullanıcı bu seansın ana filmini zaten izlemiş -> Kişisel Yedek Öneri seç!
+        is_fallback = True
+        watched_primary_title = primary_movie.get("title", "")
+        fallback_notice = (
+            "Sen aslında bunu izlemişsin! O yüzden sana özel, henüz izlemediğin şu filmi seçtik:"
+        )
+
+        unwatched_movies = [m for m in movies_only if int(m["tmdb_id"]) not in watched_movie_ids]
+        if unwatched_movies:
+            profile = build_user_interest_profile(watchlist_items)
+            genre_weights: Dict[str, float] = profile.get("genre_weights") or {}
+
+            scored_unwatched: List[Tuple[float, int, Dict[str, Any], List[str]]] = []
+            for m in unwatched_movies:
+                m_genres = m.get("genres") or []
+                g_score = sum(float(genre_weights.get(g, 0.0)) for g in m_genres)
+                pos_matched = [g for g in m_genres if float(genre_weights.get(g, 0.0)) > 0]
+                q_score = float(m.get("vote_average") or 7.5) * 1.8
+                total_s = round(g_score + q_score, 4)
+                scored_unwatched.append((total_s, int(m["tmdb_id"]), m, pos_matched))
+
+            scored_unwatched.sort(key=lambda x: (x[0], -x[1]), reverse=True)
+            top_personal_pool = scored_unwatched[: min(10, len(scored_unwatched))]
+
+            user_seed = f"{slot_info['seed_key']}_user_{current_user.get('id', 'u')}_watched_{len(watched_movie_ids)}"
+            pick_idx = _deterministic_index_from_seed(user_seed, len(top_personal_pool))
+            _, _, chosen_alt, matched_fav_genres = top_personal_pool[pick_idx]
+            selected_movie = dict(chosen_alt)
+        else:
+            fallback_notice = (
+                "Katalogdaki tüm filmleri izlemişsin! Tekrar keyifle izleyebileceğin bu seansın özel seçkisi:"
+            )
+
+    why_watch = _build_why_watch_content(
+        movie=selected_movie,
+        slot_info=slot_info,
+        is_fallback=is_fallback,
+        matched_favorite_genres=matched_fav_genres,
+    )
+
+    from app.features.watchlist.repository import get_default_today_watched_at
+    today_date = get_default_today_watched_at()
+
+    movie_payload = {
+        "tmdb_id": int(selected_movie["tmdb_id"]),
+        "media_type": "movie",
+        "title": selected_movie.get("title", ""),
+        "original_title": selected_movie.get("original_title") or selected_movie.get("title", ""),
+        "release_year": selected_movie.get("release_year", 2024),
+        "vote_average": selected_movie.get("vote_average", 8.0),
+        "poster_path": selected_movie.get("poster_path", "/static/img/no-poster.svg"),
+        "backdrop_path": selected_movie.get("backdrop_path") or selected_movie.get("poster_path", "/static/img/no-poster.svg"),
+        "overview": selected_movie.get("overview", ""),
+        "genres": list(selected_movie.get("genres") or []),
+        "keywords": list(selected_movie.get("keywords") or []),
+        "director": selected_movie.get("director") or "Belirtilmemiş",
+        "why_watch_headline": why_watch["headline"],
+        "why_watch_points": why_watch["points"],
+        "default_watch_date": today_date,
+    }
+
+    return {
+        "is_authenticated": True,
+        "slot": slot_info,
+        "is_fallback": is_fallback,
+        "watched_primary_title": watched_primary_title,
+        "fallback_notice": fallback_notice,
+        "movie": movie_payload,
     }

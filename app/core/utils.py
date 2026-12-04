@@ -5,6 +5,26 @@ import unicodedata
 from typing import Any, Dict, List, Optional
 
 
+def normalize_rating(value: Any) -> Optional[int]:
+    """1–10 arası puanı normalize eder; puan verilmemişse (None/boş) None döner (puanlama atlanabilir)."""
+    if value is None or (isinstance(value, str) and value.strip().lower() in ("", "null", "none")):
+        return None
+    try:
+        return max(1, min(10, int(round(float(value)))))
+    except (TypeError, ValueError):
+        return None
+
+
+def rating_or(item: Dict[str, Any], default: int) -> int:
+    """Kaydın puanını döndürür; puanlanmamışsa çağıran kodun mevcut varsayılanını kullanır.
+
+    `item.get("user_rating", default)` ifadesi alan var ama değeri None olduğunda None döndürdüğü için
+    algoritmanın puansız kayıtları, alan hiç yokmuş gibi değerlendirmesini sağlar.
+    """
+    value = item.get("user_rating")
+    return default if value is None else int(value)
+
+
 # 5000+ Film & Dizi platformu için evrensel sinema/dizi tür kataloğu
 EVRENSEL_TURLER: List[str] = [
     "Aksiyon",

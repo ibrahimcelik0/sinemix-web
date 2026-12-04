@@ -4,6 +4,948 @@
 
 {% block body_class %}page-home page-detail{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* ==========================================================================
+       YALNIZCA FİLM DETAYLARI SAYFASI — SİNEMA PERDESİ KONSEPTİ & ÖZEL PALET
+       Derin Gölge:     #171812  rgb(23, 24, 18)
+       Koyu Antrasit:   #2D2D27  rgb(45, 45, 39)
+       Ana Perde Grisi: #3A3934  rgb(58, 57, 52)  (ortalama #3C3D37)
+       Orta Sıcak Gri:  #4F4F49  rgb(79, 79, 73)
+       Açık Gri Vurgu:  #676660  rgb(103, 102, 96)
+       ========================================================================== */
+    body.page-detail {
+        --curtain-shadow: #171812;
+        --curtain-anthracite: #2D2D27;
+        --curtain-gray: #3A3934;
+        --curtain-gray-avg: #3C3D37;
+        --curtain-mid: #4F4F49;
+        --curtain-light: #676660;
+        --curtain-cream: #F2F0E8;
+        --curtain-cream-muted: #D4D2C9;
+
+        /* Tüm sarı/yeşil token'larını bu sayfada sıcak gri perde paletiyle ez */
+        --color-accent: #676660;
+        --color-accent-hover: #F2F0E8;
+        --color-on-accent: #F2F0E8;
+        --rgb-accent: 103, 102, 96;
+        --color-success: #F2F0E8;
+        --rgb-success: 242, 240, 232;
+
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        overflow: hidden !important;
+        background-color: var(--curtain-shadow) !important;
+        background-image: url("/static/img/detail-curtain-bg.jpg") !important;
+        background-position: center center !important;
+        background-size: 100% 100% !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+        color: var(--curtain-shadow) !important;
+    }
+
+    /* Diğer sayfaların eski salon hero arka planını detay sayfasında gizle */
+    body.page-detail .cinema-hero-stage-backdrop {
+        display: none !important;
+    }
+
+    /* Üst Siyah Sinemaskop Çıta İçinde İnce, Minimalist Navbar (Sol-Sağ Perde Arasında) */
+    body.page-detail .cinema-top-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 16.0vw !important;
+        right: 16.0vw !important;
+        height: max(50px, 6.4vh) !important;
+        width: auto !important;
+        z-index: 120 !important;
+        display: flex !important;
+        align-items: center !important;
+        background: transparent !important;
+    }
+
+    body.page-detail .cinema-top-header .navbar {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 8px !important;
+        height: 100% !important;
+        border: none !important;
+        border-bottom: none !important;
+        background: transparent !important;
+        gap: 12px !important;
+    }
+
+    body.page-detail .navbar .logo {
+        font-size: 1.18rem !important;
+        background: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: var(--curtain-cream) !important;
+        color: var(--curtain-cream) !important;
+        text-shadow: 0 2px 10px rgba(23, 24, 18, 0.85) !important;
+    }
+
+    body.page-detail .nav-avatar-circle {
+        background: var(--curtain-gray) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+    }
+
+    body.page-detail .nav-profile-tag {
+        background: var(--curtain-anthracite) !important;
+        color: var(--curtain-cream-muted) !important;
+        border: 1px solid var(--curtain-mid) !important;
+    }
+
+    body.page-detail .gold-text,
+    body.page-detail .action-group-label .gold-text,
+    body.page-detail .spec-value.gold-text,
+    body.page-detail .sim-rating {
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .btn-gold-action {
+        background: var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+        box-shadow: 0 6px 16px rgba(23, 24, 18, 0.4) !important;
+    }
+
+    body.page-detail .btn-gold-action:hover {
+        background: var(--curtain-light) !important;
+        color: #ffffff !important;
+        border-color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .media-badge-type,
+    body.page-detail .media-badge-type.movie,
+    body.page-detail .media-badge-type.tv {
+        background: rgba(23, 24, 18, 0.88) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+    }
+
+    body.page-detail .nav-links {
+        gap: 18px !important;
+    }
+
+    body.page-detail .nav-links a,
+    body.page-detail .navbar .btn-request-content,
+    body.page-detail .navbar .nav-login-link,
+    body.page-detail .navbar .nav-user-profile-pill {
+        font-size: 0.82rem !important;
+        color: var(--curtain-cream-muted) !important;
+        padding: 4px 2px !important;
+    }
+
+    body.page-detail .nav-links a:hover,
+    body.page-detail .nav-links a.nav-active,
+    body.page-detail .navbar .btn-request-content:hover,
+    body.page-detail .navbar .nav-login-link:hover,
+    body.page-detail .navbar .nav-user-profile-pill:hover {
+        color: #ffffff !important;
+        border-bottom-color: var(--curtain-light) !important;
+        text-shadow: none !important;
+    }
+
+    body.page-detail .navbar .nav-register-btn {
+        padding: 5px 14px !important;
+        font-size: 0.78rem !important;
+        background: var(--curtain-light) !important;
+        color: var(--curtain-cream) !important;
+        box-shadow: none !important;
+    }
+
+    body.page-detail .navbar .nav-register-btn:hover {
+        background: var(--curtain-mid) !important;
+    }
+
+    body.page-detail .navbar .nav-count-badge {
+        background: var(--curtain-gray) !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    /* Misafir Modu Şeridini Alt Siyah Sinemaskop Çıta İçine Oturt */
+    body.page-detail .guest-mode-top-ribbon {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 16.0vw !important;
+        right: 16.0vw !important;
+        height: max(28px, 5.4vh) !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        z-index: 120 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    body.page-detail .guest-ribbon-inner {
+        padding: 0 10px !important;
+        border: none !important;
+        font-size: 0.76rem !important;
+        color: var(--curtain-cream-muted) !important;
+        gap: 8px !important;
+    }
+
+    body.page-detail .guest-ribbon-badge {
+        background: var(--curtain-gray) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+        font-size: 0.7rem !important;
+        padding: 2px 8px !important;
+    }
+
+    body.page-detail .guest-ribbon-link {
+        color: var(--curtain-cream) !important;
+        text-decoration: underline;
+    }
+
+    body.page-detail .flash-messages-container {
+        position: fixed !important;
+        top: max(58px, 7.2vh) !important;
+        left: 18vw !important;
+        right: 18vw !important;
+        width: auto !important;
+        max-width: none !important;
+        z-index: 200 !important;
+    }
+
+    /* ==========================================================================
+       PERDE İÇİ ANA SAHNE (TÜM DETAYLAR, PUANLAMA, LİSTEYE EKLE, YORUM YAP)
+       Sol perde: ~16.1%, Sağ perde: ~16.3%, Üst çıta: ~6.8%, Alt çıta: ~5.8%
+       ========================================================================== */
+    body.page-detail .cinema-fullbleed-main {
+        position: fixed !important;
+        top: max(54px, 6.7vh) !important;
+        bottom: max(30px, 5.7vh) !important;
+        left: 16.2vw !important;
+        right: 16.2vw !important;
+        width: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        z-index: 20 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        background:
+            radial-gradient(
+                ellipse at 50% 20%,
+                rgba(255, 255, 255, 0.06) 0%,
+                rgba(23, 24, 18, 0.06) 68%,
+                rgba(23, 24, 18, 0.22) 100%
+            ) !important;
+        box-shadow:
+            inset 0 14px 28px rgba(23, 24, 18, 0.28),
+            inset 0 -14px 26px rgba(23, 24, 18, 0.26),
+            inset 16px 0 28px rgba(23, 24, 18, 0.22),
+            inset -16px 0 28px rgba(23, 24, 18, 0.22) !important;
+        scrollbar-width: thin;
+        scrollbar-color: var(--curtain-mid) rgba(23, 24, 18, 0.12);
+    }
+
+    body.page-detail .cinema-fullbleed-main::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    body.page-detail .cinema-fullbleed-main::-webkit-scrollbar-track {
+        background: rgba(23, 24, 18, 0.10);
+    }
+
+    body.page-detail .cinema-fullbleed-main::-webkit-scrollbar-thumb {
+        background: var(--curtain-mid);
+        border-radius: 999px;
+    }
+
+    body.page-detail .cinema-fullbleed-main::-webkit-scrollbar-thumb:hover {
+        background: var(--curtain-anthracite);
+    }
+
+    body.page-detail .detail-page-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 24px 32px 44px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Eski koyu backdrop katmanını gizle — gerçek beyazperde görünsün */
+    body.page-detail .detail-backdrop-layer,
+    body.page-detail .detail-backdrop-gradient {
+        display: none !important;
+    }
+
+    body.page-detail .detail-hero-section {
+        padding: 0 0 26px 0 !important;
+        margin: 0 0 26px 0 !important;
+        background: transparent !important;
+        border-bottom: 1px solid rgba(45, 45, 39, 0.32) !important;
+    }
+
+    body.page-detail .detail-hero-content,
+    body.page-detail .detail-lower-sections {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.page-detail .detail-breadcrumb-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+        flex-wrap: wrap !important;
+        margin-bottom: 18px !important;
+    }
+
+    /* Sağ Üstte "SineMix Puanım" Göstergesi */
+    body.page-detail .detail-sinemix-score-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 7px 14px !important;
+        border-radius: 5px !important;
+        background: var(--curtain-shadow) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        color: var(--curtain-cream) !important;
+        box-shadow: 0 2px 8px rgba(23, 24, 18, 0.22) !important;
+        cursor: pointer !important;
+        font-family: "Poppins", "Segoe UI", sans-serif !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease !important;
+    }
+
+    body.page-detail .detail-sinemix-score-badge:hover {
+        background: var(--curtain-anthracite) !important;
+        border-color: var(--curtain-light) !important;
+    }
+
+    body.page-detail .detail-sinemix-score-badge[hidden] {
+        display: none !important;
+    }
+
+    body.page-detail .sinemix-score-label {
+        font-size: 0.74rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.04em !important;
+        text-transform: uppercase !important;
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    body.page-detail .sinemix-score-divider {
+        width: 1px !important;
+        height: 14px !important;
+        background: var(--curtain-mid) !important;
+    }
+
+    body.page-detail .sinemix-score-value {
+        font-size: 0.9rem !important;
+        font-weight: 700 !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .sinemix-score-value small {
+        font-size: 0.76rem !important;
+        font-weight: 500 !important;
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    body.page-detail .back-home-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 7px 15px !important;
+        border-radius: 999px !important;
+        background: var(--curtain-anthracite) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        box-shadow: 0 6px 16px rgba(23, 24, 18, 0.24) !important;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
+    }
+
+    body.page-detail .back-home-pill:hover {
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-light) !important;
+        transform: translateX(-2px);
+    }
+
+    /* Hero Izgara: Sol Afiş + Sağ Başlık & Aksiyonlar */
+    body.page-detail .detail-hero-grid {
+        grid-template-columns: 230px minmax(0, 1fr) !important;
+        gap: 30px !important;
+        align-items: start !important;
+    }
+
+    body.page-detail .detail-poster-card {
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        background: var(--curtain-shadow) !important;
+        border: 2px solid var(--curtain-anthracite) !important;
+        box-shadow:
+            0 18px 38px rgba(23, 24, 18, 0.52),
+            0 4px 12px rgba(23, 24, 18, 0.30) !important;
+    }
+
+    body.page-detail .detail-poster-card .media-badge-type {
+        background: rgba(23, 24, 18, 0.88) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+    }
+
+    body.page-detail .detail-poster-card .watched-ribbon {
+        background: rgba(23, 24, 18, 0.92) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+        font-family: "Poppins", "Segoe UI", sans-serif !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.02em !important;
+        box-shadow: 0 6px 16px rgba(23, 24, 18, 0.45) !important;
+    }
+
+    /* Üst Bilgi Rozetleri (Yıl, Süre, TMDB, Eşleşme) */
+    body.page-detail .detail-badges-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+    }
+
+    body.page-detail .detail-year-pill,
+    body.page-detail .detail-format-pill,
+    body.page-detail .detail-tmdb-pill {
+        background: var(--curtain-anthracite) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 999px !important;
+        padding: 5px 12px !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        box-shadow: 0 4px 10px rgba(23, 24, 18, 0.16) !important;
+    }
+
+    body.page-detail .detail-tmdb-pill small {
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    /* Başlık, Orijinal Ad, Slogan & Özet — Beyazperde Üzerinde Derin Gölge (#171812) Mürekkep Kontrastı */
+    body.page-detail .detail-main-title {
+        color: var(--curtain-shadow) !important;
+        font-size: clamp(1.7rem, 2.7vw, 2.45rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        margin: 0 0 6px !important;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    }
+
+    body.page-detail .detail-original-title {
+        color: var(--curtain-gray) !important;
+        font-size: 0.86rem !important;
+        font-weight: 500 !important;
+        margin: 0 0 8px !important;
+    }
+
+    body.page-detail .detail-tagline {
+        color: var(--curtain-anthracite) !important;
+        font-style: italic !important;
+        font-size: 0.96rem !important;
+        font-weight: 500 !important;
+        margin: 0 0 14px !important;
+        padding-left: 12px !important;
+        border-left: 3px solid var(--curtain-mid) !important;
+    }
+
+    body.page-detail .detail-genre-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 7px !important;
+        margin-bottom: 16px !important;
+    }
+
+    body.page-detail .detail-genre-pill {
+        background: var(--curtain-gray) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 999px !important;
+        padding: 4px 12px !important;
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+    }
+
+    body.page-detail .detail-genre-pill.matched {
+        background: var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+        border-color: var(--curtain-light) !important;
+    }
+
+    body.page-detail .detail-overview-box {
+        margin-bottom: 18px !important;
+    }
+
+    body.page-detail .detail-subheading {
+        color: var(--curtain-shadow) !important;
+        font-size: 0.84rem !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.06em !important;
+        margin: 0 0 6px !important;
+    }
+
+    body.page-detail .detail-overview-text {
+        color: var(--curtain-shadow) !important;
+        font-size: 0.94rem !important;
+        line-height: 1.68 !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    /* ==========================================================================
+       3 GERÇEK SİNEMA AKSİYON BUTONU (İZLEDİM • FRAGMANI İZLE • YORUM YAP)
+       Mat, keskin köşeli (5px), sıfır glow/gradient, editoryal sinema estetiği
+       ========================================================================== */
+    body.page-detail .detail-inline-actions-section {
+        margin-top: 22px !important;
+        padding-top: 18px !important;
+        border-top: 1px solid rgba(45, 45, 39, 0.28) !important;
+    }
+
+    body.page-detail .detail-inline-actions-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    body.page-detail .detail-action-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        height: 40px !important;
+        padding: 0 18px !important;
+        margin: 0 !important;
+        border-radius: 5px !important;
+        font-family: "Poppins", "Segoe UI", sans-serif !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.015em !important;
+        line-height: 1 !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        box-shadow: 0 1px 2px rgba(23, 24, 18, 0.16) !important;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.08s ease !important;
+    }
+
+    body.page-detail .detail-action-btn:active {
+        transform: translateY(1px) !important;
+    }
+
+    body.page-detail .detail-action-btn svg {
+        width: 15px !important;
+        height: 15px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* 1. Birincil Buton: İzledim */
+    body.page-detail .detail-action-btn--primary,
+    body.page-detail #detailSaveWatchlistBtn {
+        background: var(--curtain-shadow) !important;
+        border: 1px solid var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .detail-action-btn--primary:hover,
+    body.page-detail #detailSaveWatchlistBtn:hover {
+        background: var(--curtain-anthracite) !important;
+        border-color: var(--curtain-anthracite) !important;
+        color: #ffffff !important;
+    }
+
+    body.page-detail #detailSaveWatchlistBtn.is-watched-confirmed {
+        background: var(--curtain-anthracite) !important;
+        border-color: var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail #detailSaveWatchlistBtn.is-watched-confirmed:hover {
+        background: var(--curtain-shadow) !important;
+        color: #ffffff !important;
+    }
+
+    /* 2. & 3. İkincil Butonlar: Fragmanı İzle & Yorum Yap */
+    body.page-detail .detail-action-btn--secondary {
+        background: rgba(23, 24, 18, 0.08) !important;
+        border: 1px solid var(--curtain-gray) !important;
+        color: var(--curtain-shadow) !important;
+    }
+
+    body.page-detail .detail-action-btn--secondary:hover {
+        background: var(--curtain-anthracite) !important;
+        border-color: var(--curtain-anthracite) !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .detail-watched-meta-line {
+        margin-top: 10px !important;
+        font-size: 0.81rem !important;
+        font-weight: 500 !important;
+        color: var(--curtain-gray) !important;
+    }
+
+    body.page-detail .detail-watched-meta-line[hidden] {
+        display: none !important;
+    }
+
+    /* İzledim'e Tıklayınca Açılan Sade Puan Verme Şeridi */
+    body.page-detail .detail-rating-drawer {
+        margin-top: 14px !important;
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        background: rgba(45, 45, 39, 0.94) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        box-shadow: 0 10px 24px rgba(23, 24, 18, 0.24) !important;
+    }
+
+    body.page-detail .detail-rating-drawer[hidden] {
+        display: none !important;
+    }
+
+    body.page-detail .detail-rating-drawer-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        margin-bottom: 10px !important;
+    }
+
+    body.page-detail .detail-rating-drawer-title {
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .detail-rating-drawer-close {
+        background: transparent !important;
+        border: none !important;
+        color: var(--curtain-cream-muted) !important;
+        font-size: 1.15rem !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        padding: 2px 6px !important;
+    }
+
+    body.page-detail .detail-rating-drawer-close:hover {
+        color: #ffffff !important;
+    }
+
+    body.page-detail .detail-rating-numbers {
+        display: grid !important;
+        grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    body.page-detail .detail-rate-btn {
+        height: 36px !important;
+        border-radius: 8px !important;
+        background: var(--curtain-gray) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        color: var(--curtain-cream) !important;
+        font-family: "Poppins", "Segoe UI", sans-serif !important;
+        font-size: 0.86rem !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+        transition: all 0.16s ease !important;
+    }
+
+    body.page-detail .detail-rate-btn:hover {
+        background: var(--curtain-light) !important;
+        border-color: var(--curtain-cream) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
+    body.page-detail .detail-rate-btn.selected {
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-cream) !important;
+        color: #ffffff !important;
+    }
+
+    /* ==========================================================================
+       ALT BÖLÜMLER (TEKNİK KÜNYE, OYUNCULAR, SEZONLAR, BENZER YAPIMLAR)
+       ========================================================================== */
+    body.page-detail .detail-section-block {
+        margin-bottom: 30px !important;
+    }
+
+    body.page-detail .detail-section-title {
+        color: var(--curtain-shadow) !important;
+        font-size: 1.18rem !important;
+        font-weight: 800 !important;
+        margin: 0 0 16px !important;
+        padding-bottom: 8px !important;
+        border-bottom: 1.5px solid rgba(45, 45, 39, 0.32) !important;
+    }
+
+    /* Teknik Künye Alt Alta Sade Tablo (Göz Yormayan Perde Paleti) */
+    body.page-detail .technical-specs-table-wrap {
+        width: 100%;
+        background: rgba(45, 45, 39, 0.94);
+        border: 1px solid var(--curtain-mid);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(23, 24, 18, 0.24);
+    }
+
+    body.page-detail .technical-specs-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    body.page-detail .technical-specs-table tr {
+        border-bottom: 1px solid rgba(79, 79, 73, 0.55);
+        transition: background 0.16s ease;
+    }
+
+    body.page-detail .technical-specs-table tr:last-child {
+        border-bottom: none;
+    }
+
+    body.page-detail .technical-specs-table tr:nth-child(even) {
+        background: rgba(58, 57, 52, 0.45);
+    }
+
+    body.page-detail .technical-specs-table tr:hover {
+        background: rgba(79, 79, 73, 0.45);
+    }
+
+    body.page-detail .technical-specs-table th {
+        width: 34%;
+        min-width: 150px;
+        padding: 12px 18px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--curtain-cream-muted);
+        background: rgba(23, 24, 18, 0.28);
+        border-right: 1px solid rgba(79, 79, 73, 0.45);
+        vertical-align: middle;
+    }
+
+    body.page-detail .technical-specs-table td {
+        padding: 12px 18px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--curtain-cream);
+        vertical-align: middle;
+    }
+
+    /* Başrol Oyuncuları Kartları */
+    body.page-detail .cast-cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    body.page-detail .cast-glass-card {
+        background: rgba(58, 57, 52, 0.93) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 11px !important;
+        padding: 10px 12px !important;
+        box-shadow: 0 8px 18px rgba(23, 24, 18, 0.20) !important;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;
+    }
+
+    body.page-detail .cast-glass-card:hover {
+        background: var(--curtain-anthracite) !important;
+        border-color: var(--curtain-light) !important;
+        transform: translateY(-2px);
+    }
+
+    body.page-detail .cast-real-name {
+        color: var(--curtain-cream) !important;
+        font-size: 0.86rem !important;
+    }
+
+    body.page-detail .cast-char-name {
+        color: var(--curtain-cream-muted) !important;
+        font-size: 0.76rem !important;
+    }
+
+    /* Diziler İçin Sezon Sekmeleri & Bölümler (Perde Paletiyle Uyumlu) */
+    body.page-detail .tv-seasons-subtitle {
+        color: var(--curtain-anthracite) !important;
+        font-weight: 500 !important;
+    }
+
+    body.page-detail .season-progress-pill {
+        background: var(--curtain-anthracite) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-mid) !important;
+    }
+
+    body.page-detail .btn-season-mark-all,
+    body.page-detail .tv-season-tab-btn {
+        background: var(--curtain-gray) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-mid) !important;
+    }
+
+    body.page-detail .tv-season-tab-btn.active,
+    body.page-detail .btn-season-mark-all:hover {
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-cream) !important;
+        color: #ffffff !important;
+    }
+
+    body.page-detail .tv-episode-card {
+        background: rgba(45, 45, 39, 0.93) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 12px !important;
+        padding: 14px !important;
+        margin-bottom: 10px !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .ep-title-text {
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .ep-overview-text,
+    body.page-detail .ep-meta-item {
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    body.page-detail .ep-watch-toggle-btn {
+        background: var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+    }
+
+    /* Benzer Yapımlar Kartları */
+    body.page-detail .similar-items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+        gap: 16px !important;
+    }
+
+    body.page-detail .similar-glass-card {
+        background: rgba(45, 45, 39, 0.94) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 11px !important;
+        overflow: hidden !important;
+        box-shadow: 0 10px 22px rgba(23, 24, 18, 0.28) !important;
+        transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease !important;
+    }
+
+    body.page-detail .similar-glass-card:hover {
+        transform: translateY(-4px) !important;
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-light) !important;
+    }
+
+    body.page-detail .similar-card-info {
+        padding: 10px 11px 12px !important;
+    }
+
+    body.page-detail .similar-title {
+        color: var(--curtain-cream) !important;
+        font-size: 0.86rem !important;
+    }
+
+    body.page-detail .sim-year {
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    /* Detay Sayfası Fragman, Tarih & Talep Modalları — Sıfır Sarı, Tam Perde Paleti */
+    body.page-detail .trailer-modal-dialog,
+    body.page-detail .watch-date-modal-dialog,
+    body.page-detail .request-modal-dialog {
+        background: rgba(23, 24, 18, 0.97) !important;
+        border: 1px solid var(--curtain-light) !important;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    body.page-detail .watch-date-modal-rating-pill {
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .watch-date-preview-line {
+        border-left-color: var(--curtain-light) !important;
+    }
+
+    body.page-detail .watch-date-modal-input:focus {
+        border-color: var(--curtain-cream) !important;
+        box-shadow: 0 0 0 2px rgba(103, 102, 96, 0.35) !important;
+    }
+
+    body.page-detail .toast-notification {
+        background: var(--curtain-shadow) !important;
+        color: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-light) !important;
+    }
+
+    /* Responsive Uyum */
+    @media (max-width: 1180px) {
+        body.page-detail .cinema-top-header,
+        body.page-detail .cinema-fullbleed-main,
+        body.page-detail .guest-mode-top-ribbon {
+            left: 14.5vw !important;
+            right: 14.5vw !important;
+        }
+
+        body.page-detail .detail-page-wrapper {
+            padding: 20px 22px 36px !important;
+        }
+
+        body.page-detail .detail-hero-grid {
+            grid-template-columns: 195px minmax(0, 1fr) !important;
+            gap: 22px !important;
+        }
+    }
+
+    @media (max-width: 860px) {
+        body.page-detail {
+            background-size: cover !important;
+        }
+
+        body.page-detail .cinema-top-header {
+            left: 3vw !important;
+            right: 3vw !important;
+            height: 54px !important;
+        }
+
+        body.page-detail .cinema-fullbleed-main {
+            top: 58px !important;
+            bottom: 30px !important;
+            left: 3vw !important;
+            right: 3vw !important;
+        }
+
+        body.page-detail .guest-mode-top-ribbon {
+            left: 3vw !important;
+            right: 3vw !important;
+        }
+
+        body.page-detail .detail-hero-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        body.page-detail .detail-poster-column {
+            max-width: 210px;
+            margin: 0 auto;
+        }
+
+        body.page-detail .detail-rating-numbers {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block navbar %}
     {% include "navbar.html" %}
 {% endblock %}
@@ -18,6 +960,9 @@
          data-poster="{{ item.poster_path }}"
          data-in-watchlist="{{ 'true' if item.in_watchlist else 'false' }}"
          data-user-rating="{{ item.user_rating or '' }}"
+         data-has-watched-date="{{ 'true' if item.has_watched_date else 'false' }}"
+         data-watch-start="{{ item.watch_start_date if item.has_watched_date else '' }}"
+         data-watch-end="{{ item.watch_end_date if item.has_watched_date else '' }}"
          data-genres='{{ item.genres | tojson }}'
          data-keywords='{{ item.keywords | tojson }}'
          data-trailer-key="{{ item.trailer_key }}">
@@ -27,9 +972,22 @@
             <div class="detail-backdrop-layer" style="background-image: url('{{ item.backdrop_path }}');"></div>
             <div class="detail-backdrop-gradient"></div>
 
+            {% set star_rating_display = ((item.user_rating / 2) | round(1)) if item.user_rating else '' %}
+            {% set star_rating_clean = (star_rating_display | int) if (star_rating_display != '' and star_rating_display == (star_rating_display | int)) else star_rating_display %}
+
             <div class="detail-hero-content">
                 <div class="detail-breadcrumb-row">
                     <a href="{{ url_for('catalog.discover') }}" class="back-home-pill">← Keşfet'e Dön</a>
+
+                    <button type="button"
+                            id="detailSinemixScoreBadge"
+                            class="detail-sinemix-score-badge"
+                            title="Puanını düzenlemek için tıkla"
+                            {{ '' if (item.in_watchlist and item.user_rating) else 'hidden' }}>
+                        <span class="sinemix-score-label">SineMix Puanım</span>
+                        <span class="sinemix-score-divider" aria-hidden="true"></span>
+                        <span class="sinemix-score-value"><strong id="detailUserRatingVal">{{ star_rating_clean }}</strong><small> / 5</small></span>
+                    </button>
                 </div>
 
                 <div class="detail-hero-grid">
@@ -40,7 +998,7 @@
                                 {{ 'DİZİ' if item.media_type == 'tv' else 'FİLM' }}
                             </span>
                             <div id="detailWatchedRibbon" class="watched-ribbon" {{ '' if item.in_watchlist else 'hidden' }}>
-                                ✓ İzlendi (<strong id="detailUserRatingVal">{{ item.user_rating }}</strong>/10)
+                                İzledim
                             </div>
                             <img src="{{ item.poster_path or '/static/img/no-poster.svg' }}" alt="{{ item.title }}" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
                         </div>
@@ -49,12 +1007,9 @@
                     <!-- Sağ: Başlık, Slogan, Meta Bilgiler ve Glassmorphism Aksiyon Barı -->
                     <div class="detail-info-column">
                         <div class="detail-badges-row">
-                            <span class="detail-year-pill">📅 {{ item.release_year }}</span>
-                            <span class="detail-format-pill">⏱️ {{ item.format_summary }}</span>
-                            <span class="detail-tmdb-pill">⭐ {{ item.vote_average }} <small>/ 10 TMDB</small></span>
-                            {% if item.match_score > 0 %}
-                                <span class="detail-match-pill">%{{ item.match_score }} SineMix Eşleşmesi</span>
-                            {% endif %}
+                            <span class="detail-year-pill">{{ item.release_year }}</span>
+                            <span class="detail-format-pill">{{ item.format_summary }}</span>
+                            <span class="detail-tmdb-pill">{{ item.vote_average }} <small>/ 10 TMDB</small></span>
                         </div>
 
                         <h1 class="detail-main-title">{{ item.title }}</h1>
@@ -77,146 +1032,43 @@
                             <p class="detail-overview-text">{{ item.overview or 'Bu yapım için henüz Türkçe özet eklenmemiş.' }}</p>
                         </div>
 
-                        <!-- 2. İnteraktif Aksiyon Barı (Glassmorphism - Tüm Yapımlarda Tek Tip Şablon) -->
-                        <div class="detail-glass-action-bar">
-                            <div class="action-bar-top">
-                                <div class="watchlist-control-group">
-                                    <div class="watchlist-status-header">
-                                        <span id="detailRatePromptLabel" class="action-group-label">
-                                            {% if item.in_watchlist and item.user_rating %}
-                                                ✓ İzlendi — Verdiğin Puan: <strong class="gold-text" id="detailInlineRating">{{ item.user_rating }}/10</strong> (Değiştirmek için yeni puan seçip güncelle):
-                                            {% else %}
-                                                1–10 Arası Puanını Seç ve "İzledim" Butonuna Tıkla:
-                                            {% endif %}
-                                        </span>
-                                    </div>
+                        <!-- 2. Üçlü Sinema Aksiyon Butonları (Listeye Ekle / İzledim • Fragmanı İzle • Yorum Yap) -->
+                        <div class="detail-inline-actions-section">
+                            <div class="detail-inline-actions-row">
+                                <button type="button"
+                                        id="detailSaveWatchlistBtn"
+                                        class="detail-action-btn detail-action-btn--primary {{ 'is-watched-confirmed' if item.in_watchlist else '' }}">
+                                    <svg id="detailWatchBtnIconCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ '' if item.in_watchlist else 'hidden' }}>
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    <svg id="detailWatchBtnIconPlus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ 'hidden' if item.in_watchlist else '' }}>
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    <span id="detailWatchBtnLabel">{{ 'İzledim' if item.in_watchlist else 'Listeye Ekle' }}</span>
+                                </button>
 
-                                    <div class="detail-rating-controls">
-                                        <div class="detail-rating-numbers" id="detailRatingBar">
-                                            {% for r in range(1, 11) %}
-                                                <button type="button"
-                                                        class="detail-rate-btn {{ 'selected' if (item.in_watchlist and item.user_rating == r) else '' }}"
-                                                        data-rating="{{ r }}">
-                                                    {{ r }}
-                                                </button>
-                                            {% endfor %}
-                                        </div>
+                                <button type="button" id="openTrailerModalBtn" class="detail-action-btn detail-action-btn--secondary">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                                    </svg>
+                                    <span>Fragmanı İzle</span>
+                                </button>
 
-                                        {% if item.media_type == 'movie' %}
-                                            <!-- Filmler İçin: Başlama & Bitiş Tarih Aralığı (Örn: 25–26 Kasım 2026) -->
-                                            <div class="watched-date-picker-wrap movie-range-picker-wrap" title="Filmi İzlediğiniz Tarih Aralığı (2020 - 2026)">
-                                                <span class="watched-date-label">🎬 İzleme Aralığı:</span>
-                                                <input type="date"
-                                                       id="detailWatchStartDateInput"
-                                                       class="watched-date-input"
-                                                       min="2020-01-01"
-                                                       max="2026-12-31"
-                                                       value="{{ item.watch_start_date }}"
-                                                       aria-label="Film İzlemeye Başlama Tarihi">
-                                                <span class="date-range-arrow">→</span>
-                                                <input type="date"
-                                                       id="detailWatchEndDateInput"
-                                                       class="watched-date-input"
-                                                       min="2020-01-01"
-                                                       max="2026-12-31"
-                                                       value="{{ item.watch_end_date }}"
-                                                       aria-label="Filmi Bitirme Tarihi">
-                                                <span id="detailWatchedRangeBadge" class="watched-range-pretty-pill">
-                                                    📅 {{ item.watched_date_label }}
-                                                </span>
-                                            </div>
-                                        {% else %}
-                                            <!-- Diziler İçin: Sezon Bazlı Başlama & Bitiş Tarihleri -->
-                                            <div class="watched-date-picker-wrap tv-season-range-picker-wrap" title="Sezon Başlama ve Bitiş Tarihlerini Seçin">
-                                                <span class="watched-date-label">📺 Sezon Tarihi:</span>
-                                                <select id="detailSeasonNumberSelect" class="watched-season-select" aria-label="Sezon Seç">
-                                                    {% for s_num in range(1, (item.number_of_seasons or 1) + 1) %}
-                                                        {% set s_data = item.season_watch_map.get(s_num) if item.season_watch_map else None %}
-                                                        <option value="{{ s_num }}"
-                                                                data-start="{{ s_data.start_date if s_data else item.watch_start_date }}"
-                                                                data-end="{{ s_data.end_date if s_data else item.watch_end_date }}">
-                                                            {{ s_num }}. Sezon
-                                                        </option>
-                                                    {% endfor %}
-                                                </select>
-                                                <span class="season-date-sub-lbl">Başlama:</span>
-                                                <input type="date"
-                                                       id="detailWatchStartDateInput"
-                                                       class="watched-date-input"
-                                                       min="2020-01-01"
-                                                       max="2026-12-31"
-                                                       value="{{ item.season_watch_dates[0].start_date if item.season_watch_dates else item.watch_start_date }}"
-                                                       aria-label="Sezona Başlama Tarihi">
-                                                <span class="season-date-sub-lbl">Bitiş:</span>
-                                                <input type="date"
-                                                       id="detailWatchEndDateInput"
-                                                       class="watched-date-input"
-                                                       min="2020-01-01"
-                                                       max="2026-12-31"
-                                                       value="{{ item.season_watch_dates[0].end_date if item.season_watch_dates else item.watch_end_date }}"
-                                                       aria-label="Sezonu Bitirme Tarihi">
-                                            </div>
-                                        {% endif %}
-
-                                        <button type="button"
-                                                id="detailSaveWatchlistBtn"
-                                                class="btn-gold-action detail-watch-confirm-btn {{ 'is-watched-confirmed' if item.in_watchlist else '' }}">
-                                            {% if item.in_watchlist and item.user_rating %}
-                                                ✓ İzlendi ({{ item.user_rating }}/10)
-                                            {% else %}
-                                                🎬 İzledim
-                                            {% endif %}
-                                        </button>
-
-                                        <button type="button"
-                                                id="detailRemoveWatchlistBtn"
-                                                class="btn-danger-action"
-                                                {{ '' if item.in_watchlist else 'hidden' }}>
-                                            🗑️ Listeden Çıkar
-                                        </button>
-                                    </div>
-
-                                    {% if item.media_type == 'tv' %}
-                                        <div id="detailSeasonDatesPillsRow" class="season-dates-pills-row" {{ '' if item.season_watch_dates else 'hidden' }}>
-                                            {% for s_entry in item.season_watch_dates %}
-                                                <span class="season-date-chip">📺 {{ s_entry.label }}</span>
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <!-- Tüm Film ve Dizi Sayfalarında Sabit Standart Fragman & Yorum Butonları -->
-                                <div class="secondary-media-actions">
-                                    <button type="button" id="openTrailerModalBtn" class="btn-trailer-play">
-                                        <span class="play-triangle">▶</span>
-                                        <span>Fragmanı İzle</span>
-                                    </button>
-
-                                    <a href="{{ url_for('movies.yorum_yap', film_ismi=item.title) }}" class="btn-comment-glass">
-                                        💬 Yorum Yap
-                                    </a>
-                                </div>
+                                <a href="{{ url_for('movies.yorum_yap', film_ismi=item.title) }}" class="detail-action-btn detail-action-btn--secondary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    <span>Yorum Yap</span>
+                                </a>
                             </div>
 
-                            <!-- Algoritmanın Hesapladığı % Eşleşme Skoru & Neden Önerildi Analiz Kutusu -->
-                            <div class="detail-recommendation-analysis">
-                                <div class="analysis-badge-col">
-                                    <div class="analysis-score-circle {{ 'high' if item.match_score >= 80 else '' }}">
-                                        %{{ item.match_score }}
-                                    </div>
-                                    <span class="analysis-score-caption">Eşleşme Skoru</span>
-                                </div>
-                                <div class="analysis-text-col">
-                                    <div class="analysis-title">✨ SineMix Algoritma Analizi: Neden Önerildi?</div>
-                                    <p class="analysis-desc">{{ item.why_recommended }}</p>
-                                    {% if item.matched_keywords %}
-                                        <div class="analysis-kw-row">
-                                            {% for kw in item.matched_keywords %}
-                                                <span class="kw-pill matched">#{{ kw }}</span>
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
+                            <div id="detailRatePromptLabel"
+                                 class="detail-watched-meta-line"
+                                 {{ '' if (item.in_watchlist and item.media_type == 'movie' and item.has_watched_date and item.watched_date_label) else 'hidden' }}>
+                                {% if item.in_watchlist and item.media_type == 'movie' and item.has_watched_date and item.watched_date_label %}
+                                    İzlenme Tarihi: {{ item.watched_date_label }}
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -227,57 +1079,55 @@
         <!-- Alt İçerik Bölümü: Teknik Künye, Başroller, Benzer Yapımlar (Tüm Sayfalarda Aynı Standart Taslak) -->
         <div class="platform-container detail-lower-sections">
 
-            <!-- 3. Teknik Künye Grid'i -->
+            <!-- 3. Teknik Künye & Yapım Bilgileri (Alt Alta Sade Tablo) -->
             <section class="detail-section-block">
-                <h2 class="detail-section-title">📋 Teknik Künye & Yapım Bilgileri</h2>
-                <div class="technical-specs-grid">
-                    <div class="spec-glass-card">
-                        <span class="spec-label">{{ 'Yaratıcı / Yönetmen' if item.media_type == 'tv' else 'Yönetmen' }}</span>
-                        <strong class="spec-value gold-text">🎬 {{ item.director_or_creator }}</strong>
-                    </div>
-
-                    <div class="spec-glass-card">
-                        <span class="spec-label">{{ 'Sezon & Bölüm' if item.media_type == 'tv' else 'Film Süresi' }}</span>
-                        <strong class="spec-value">⏱️ {{ item.format_summary }}</strong>
-                    </div>
-
-                    {% if item.media_type == 'movie' %}
-                        <div class="spec-glass-card">
-                            <span class="spec-label">Yapım Bütçesi</span>
-                            <strong class="spec-value">💵 {{ item.budget_formatted }}</strong>
-                        </div>
-
-                        <div class="spec-glass-card">
-                            <span class="spec-label">Gişe Hasılatı</span>
-                            <strong class="spec-value">🏆 {{ item.revenue_formatted }}</strong>
-                        </div>
-                    {% else %}
-                        <div class="spec-glass-card">
-                            <span class="spec-label">Toplam Sezon</span>
-                            <strong class="spec-value">📺 {{ item.number_of_seasons }} Sezon</strong>
-                        </div>
-
-                        <div class="spec-glass-card">
-                            <span class="spec-label">Toplam Bölüm</span>
-                            <strong class="spec-value">🎞️ {{ item.number_of_episodes }} Bölüm</strong>
-                        </div>
-                    {% endif %}
-
-                    <div class="spec-glass-card">
-                        <span class="spec-label">Yapım Durumu</span>
-                        <strong class="spec-value">📡 {{ item.status }}</strong>
-                    </div>
-
-                    <div class="spec-glass-card">
-                        <span class="spec-label">Orijinal Dil</span>
-                        <strong class="spec-value">🌐 {{ item.original_language }}</strong>
-                    </div>
+                <h2 class="detail-section-title">Yapım Bilgileri</h2>
+                <div class="technical-specs-table-wrap">
+                    <table class="technical-specs-table">
+                        <tbody>
+                            <tr>
+                                <th scope="row">{{ 'Yaratıcı / Yönetmen' if item.media_type == 'tv' else 'Yönetmen' }}</th>
+                                <td>{{ item.director_or_creator }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'Sezon & Bölüm' if item.media_type == 'tv' else 'Film Süresi' }}</th>
+                                <td>{{ item.format_summary }}</td>
+                            </tr>
+                            {% if item.media_type == 'movie' %}
+                                <tr>
+                                    <th scope="row">Yapım Bütçesi</th>
+                                    <td>{{ item.budget_formatted }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Gişe Hasılatı</th>
+                                    <td>{{ item.revenue_formatted }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <th scope="row">Toplam Sezon</th>
+                                    <td>{{ item.number_of_seasons }} Sezon</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Toplam Bölüm</th>
+                                    <td>{{ item.number_of_episodes }} Bölüm</td>
+                                </tr>
+                            {% endif %}
+                            <tr>
+                                <th scope="row">Yapım Durumu</th>
+                                <td>{{ item.status }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Orijinal Dil</th>
+                                <td>{{ item.original_language }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
             <!-- 4. Başroller & Yapım Kadrosu (Her Detay Sayfasında Sabit Bölüm) -->
             <section class="detail-section-block">
-                <h2 class="detail-section-title">🎭 Başrol Oyuncuları & Kadro</h2>
+                <h2 class="detail-section-title">Başrol Oyuncuları & Kadro</h2>
                 <div class="cast-cards-grid">
                     {% if item.cast %}
                         {% for actor in item.cast %}
@@ -322,8 +1172,8 @@
                          data-user-key="{{ current_user.username if current_user else '' }}">
                     <div class="tv-seasons-header-row">
                         <div>
-                            <h2 class="detail-section-title" style="margin-bottom: 4px;">
-                                📺 Sezonlar & Bölümler ({{ item.number_of_seasons }} Sezon • {{ item.number_of_episodes }} Bölüm)
+                            <h2 class="detail-section-title u-mb-1">
+                                Sezonlar & Bölümler ({{ item.number_of_seasons }} Sezon • {{ item.number_of_episodes }} Bölüm)
                             </h2>
                             <p class="tv-seasons-subtitle">Sezon seçerek bölümleri inceleyebilir ve izlediğin bölümleri işaretleyebilirsin.</p>
                         </div>
@@ -355,39 +1205,9 @@
                     <!-- Seçilen Sezona Ait Bölümler Listesi -->
                     <div class="tv-seasons-panels-wrap" id="tvSeasonsPanelsWrap">
                         {% for season in item.seasons %}
-                            {% set s_saved = item.season_watch_map.get(season.season_number) if item.season_watch_map else None %}
                             <div class="tv-season-panel"
                                  data-season-panel="{{ season.season_number }}"
                                  {{ '' if loop.first else 'hidden' }}>
-
-                                <!-- Bu Sezona Özel Başlama ve Bitiş Tarihi Satırı -->
-                                <div class="tv-season-date-banner" data-season-date-bar="{{ season.season_number }}">
-                                    <div class="tv-season-date-left">
-                                        <span class="tv-season-date-title">📅 {{ season.season_number }}. Sezon İzleme Tarihleri:</span>
-                                        <span class="season-date-chip" data-season-label-chip="{{ season.season_number }}">
-                                            {{ s_saved.label if s_saved else (season.season_number ~ '. Sezon: Henüz tarih kaydedilmedi') }}
-                                        </span>
-                                    </div>
-                                    <div class="tv-season-date-controls">
-                                        <label class="season-date-sub-lbl">Başlama:</label>
-                                        <input type="date"
-                                               class="watched-date-input season-panel-start-input"
-                                               min="2020-01-01"
-                                               max="2026-12-31"
-                                               value="{{ s_saved.start_date if s_saved else item.watch_start_date }}">
-                                        <label class="season-date-sub-lbl">Bitiş:</label>
-                                        <input type="date"
-                                               class="watched-date-input season-panel-end-input"
-                                               min="2020-01-01"
-                                               max="2026-12-31"
-                                               value="{{ s_saved.end_date if s_saved else item.watch_end_date }}">
-                                        <button type="button"
-                                                class="btn-save-season-dates"
-                                                data-save-season-num="{{ season.season_number }}">
-                                            💾 {{ season.season_number }}. Sezon Tarihini Kaydet
-                                        </button>
-                                    </div>
-                                </div>
 
                                 {% for ep in season.episodes %}
                                     <article class="tv-episode-card"
@@ -407,9 +1227,9 @@
                                                 <h4 class="ep-title-text">{{ ep.episode_number }}. {{ ep.name }}</h4>
                                                 <div class="ep-meta-pills">
                                                     {% if ep.air_date %}
-                                                        <span class="ep-meta-item">📅 {{ ep.air_date }}</span>
+                                                        <span class="ep-meta-item">{{ ep.air_date }}</span>
                                                     {% endif %}
-                                                    <span class="ep-meta-item">⏱️ {{ ep.runtime or 45 }} dk</span>
+                                                    <span class="ep-meta-item">{{ ep.runtime or 45 }} dk</span>
                                                 </div>
                                             </div>
                                             <p class="ep-overview-text">{{ ep.overview }}</p>
@@ -419,7 +1239,7 @@
                                             <button type="button"
                                                     class="ep-watch-toggle-btn"
                                                     data-ep-key="S{{ ep.season_number }}E{{ ep.episode_number }}">
-                                                🎬 İzledim
+                                                İzledim
                                             </button>
                                         </div>
                                     </article>
@@ -433,7 +1253,7 @@
             <!-- 5. Benzer Yapımlar -->
             {% if item.similar_items %}
                 <section class="detail-section-block">
-                    <h2 class="detail-section-title">🔥 Benzer Film & Diziler</h2>
+                    <h2 class="detail-section-title">Benzer Film & Diziler</h2>
                     <div class="similar-items-grid">
                         {% for sim in item.similar_items %}
                             <a href="{{ url_for('catalog.detail', media_type=sim.media_type, tmdb_id=sim.tmdb_id) }}" class="similar-glass-card">
@@ -445,7 +1265,7 @@
                                 </div>
                                 <div class="similar-card-info">
                                     <div class="similar-meta">
-                                        <span class="sim-rating">⭐ {{ sim.vote_average }}</span>
+                                        <span class="sim-rating">{{ sim.vote_average }} / 10</span>
                                         <span class="sim-year">{{ sim.release_year }}</span>
                                     </div>
                                     <h4 class="similar-title">{{ sim.title }}</h4>
@@ -462,7 +1282,7 @@
     <div id="trailerModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-label="Resmi Fragman" hidden>
         <div class="glass-modal-dialog trailer-modal-dialog">
             <div class="trailer-modal-header">
-                <h3 class="trailer-modal-title">🎬 {{ item.title }} ({{ item.release_year }}) — Resmi Fragman</h3>
+                <h3 class="trailer-modal-title">{{ item.title }} ({{ item.release_year }}) — Resmi Fragman</h3>
                 <button type="button" id="closeTrailerModalBtn" class="glass-modal-close" aria-label="Fragmanı Kapat">×</button>
             </div>
             {% if item.trailer_key %}
@@ -476,15 +1296,13 @@
                 </div>
             {% else %}
                 <div class="trailer-fallback-box">
-                    <div class="trailer-fallback-icon">🎬</div>
                     <h4>{{ item.title }} ({{ item.release_year }}) Resmi Fragmanı</h4>
                     <p>Bu yapımın fragmanını YouTube üzerinden yüksek kalitede izleyebilirsiniz.</p>
                     <a href="https://www.youtube.com/results?search_query={{ (item.title ~ ' ' ~ item.release_year ~ ' Official Trailer') | urlencode }}"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="btn-trailer-play">
-                        <span class="play-triangle">▶</span>
-                        <span>YouTube'da Fragmanı Aç ↗</span>
+                        <span>YouTube'da Fragmanı Aç</span>
                     </a>
                 </div>
             {% endif %}
@@ -544,7 +1362,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const btn = card.querySelector(".ep-watch-toggle-btn");
             if (btn) {
                 btn.classList.toggle("is-watched", isWatched);
-                btn.textContent = isWatched ? "✓ İzlendi" : "🎬 İzledim";
+                btn.textContent = isWatched ? "✓ İzledim" : "İzledim";
             }
         });
 
@@ -555,7 +1373,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (toggleAllBtn) {
             const allDone = totalInSeason > 0 && watchedInSeason === totalInSeason;
-            toggleAllBtn.textContent = allDone ? "↺ Sezon İşaretini Kaldır" : "✓ Tüm Sezonu İzledim";
+            toggleAllBtn.textContent = allDone ? "Sezon İşaretini Kaldır" : "Tüm Sezonu İzledim";
             toggleAllBtn.classList.toggle("is-all-watched", allDone);
         }
     }

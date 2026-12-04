@@ -8,8 +8,13 @@
     {% include "navbar.html" %}
 {% endblock %}
 
+{% from "partials/card_actions.html" import card_actions, ribbon_text %}
+
 {% block content %}
     <div class="platform-container">
+        <!-- Günün Vaktine Özel Film Vitrini (00:00, 08:00, 16:00 • Yalnızca Üyelere Özel) -->
+        {% include "partials/time_slot_showcase.html" %}
+
         <!-- Tek Parça Belirgin Yatay Arama & Filtre Çubuğu (Unified Search & Filter Bar) -->
         <div class="unified-search-filter-bar">
             <!-- Sol: Büyüteç İkonlu Geniş Arama Kutusu + Aranan Film Çıkmadığında Beliren Talep Butonu -->
@@ -18,11 +23,15 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text"
+                <input type="search"
                        id="discoverSearchInput"
                        class="unified-search-input"
                        placeholder="Film, dizi veya yönetmen ara..."
+                       aria-label="Film, dizi veya yönetmen ara"
+                       aria-controls="searchSuggest"
+                       aria-expanded="false"
                        autocomplete="off">
+                <div id="searchSuggest" class="search-suggest" aria-live="polite" hidden></div>
                 <button type="button" id="searchClearBtn" class="unified-search-clear" aria-label="Aramayı temizle" hidden>✕</button>
                 <button type="button"
                         id="searchBarRequestBtn"
@@ -99,7 +108,7 @@
         <!-- Canlı Kişisel Öneriler Bölümü -->
         <section id="liveGuestRecommendationsSection" class="live-recommendations-panel" hidden>
             <div class="live-recs-header">
-                <h2 class="detail-section-title" style="margin: 0;">✨ Sana Özel Öneriler</h2>
+                <h2 class="detail-section-title u-m-0">✨ Sana Özel Öneriler</h2>
                 <div id="liveProfileChips" class="taste-chips"></div>
             </div>
             <div class="catalog-grid view-grid" id="liveRecommendationsGrid"></div>
@@ -114,7 +123,9 @@
                          data-title="{{ item.title }}"
                          data-poster="{{ item.poster_path }}"
                          data-genres='{{ item.genres | tojson }}'
-                         data-keywords='{{ item.keywords | tojson }}'>
+                         data-keywords='{{ item.keywords | tojson }}'
+                         data-in-watchlist="{{ 'true' if item.in_watchlist else 'false' }}"
+                         data-user-rating="{{ item.user_rating if item.in_watchlist and item.user_rating else '' }}">
 
                     <!-- 2:3 Dikey Poster Alanı (Çubuk modunda 45x68 thumbnail olur) -->
                     <div class="media-poster-wrap">
@@ -123,9 +134,7 @@
                         </span>
                         <span class="media-badge-year">{{ item.release_year }}</span>
 
-                        <div class="watched-ribbon" {{ '' if item.in_watchlist else 'hidden' }}>
-                            ✓ İzlendi (<strong class="user-rating-val">{{ item.user_rating }}</strong>/10)
-                        </div>
+                        <div class="watched-ribbon" {{ '' if item.in_watchlist else 'hidden' }}>{{ ribbon_text(item.user_rating if item.in_watchlist else none) }}</div>
 
                         <a href="{{ url_for('catalog.detail', media_type=item.media_type, tmdb_id=item.tmdb_id) }}" class="poster-link">
                             <img src="{{ item.poster_path or '/static/img/no-poster.svg' }}" alt="{{ item.title }}" loading="lazy" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
@@ -150,36 +159,7 @@
 
                         <p class="media-overview">{{ item.overview }}</p>
 
-                        <!-- "İzledim" Puan Seçici (Varsayılan Nötr + Onay Butonlu) -->
-                        <div class="quick-rate-box">
-                            <div class="quick-rate-header">
-                                <span class="rate-label">
-                                    {% if item.in_watchlist and item.user_rating %}
-                                        ✓ İzlendi (Puanın: <strong class="gold-text">{{ item.user_rating }}/10</strong>)
-                                    {% else %}
-                                        Puan Seç (1-10):
-                                    {% endif %}
-                                </span>
-                                <button type="button"
-                                        class="card-watch-confirm-btn {{ 'is-watched-confirmed' if item.in_watchlist else '' }}">
-                                    {% if item.in_watchlist and item.user_rating %}
-                                        ✓ İzlendi ({{ item.user_rating }}/10)
-                                    {% else %}
-                                        🎬 İzledim
-                                    {% endif %}
-                                </button>
-                            </div>
-                            <div class="rating-number-bar">
-                                {% for r in range(1, 11) %}
-                                    <button type="button"
-                                            class="rate-num-btn {{ 'selected' if (item.in_watchlist and item.user_rating == r) else '' }}"
-                                            data-rating="{{ r }}"
-                                            title="{{ r }}/10 Puan Seç">
-                                        {{ r }}
-                                    </button>
-                                {% endfor %}
-                            </div>
-                        </div>
+                        {{ card_actions(item) }}
                     </div>
                 </article>
             {% endfor %}
@@ -233,4 +213,8 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='js/search.js') }}"></script>
 {% endblock %}

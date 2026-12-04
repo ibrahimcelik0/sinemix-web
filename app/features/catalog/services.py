@@ -11,6 +11,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 from flask import current_app
 
+from app.core.utils import rating_or
 from app.core.tmdb_fallback import (
     FALLBACK_TMDB_CATALOG,
     LANGUAGE_NAME_MAP,
@@ -511,7 +512,10 @@ def fetch_comprehensive_item_detail(tmdb_id: int, media_type: str = "movie") -> 
     )
     default_today = get_default_today_watched_at()
     item_detail["in_watchlist"] = watched_entry is not None
-    item_detail["user_rating"] = int(watched_entry["user_rating"]) if watched_entry else None
+    item_detail["user_rating"] = watched_entry.get("user_rating") if watched_entry else None
+    item_detail["has_watched_date"] = bool(
+        watched_entry and watched_entry.get("has_watched_date") and watched_entry.get("watched_date_label")
+    )
     item_detail["watch_start_date"] = (
         watched_entry.get("watch_start_date") or watched_entry.get("watched_at") or default_today
         if watched_entry
@@ -522,10 +526,10 @@ def fetch_comprehensive_item_detail(tmdb_id: int, media_type: str = "movie") -> 
         if watched_entry
         else default_today
     )
-    item_detail["watched_at"] = item_detail["watch_end_date"]
+    item_detail["watched_at"] = item_detail["watch_end_date"] if item_detail["has_watched_date"] else ""
     item_detail["watched_date_label"] = (
-        watched_entry.get("watched_date_label")
-        if watched_entry and watched_entry.get("watched_date_label")
+        watched_entry.get("watched_date_label") or ""
+        if item_detail["has_watched_date"]
         else format_turkish_date_range(item_detail["watch_start_date"], item_detail["watch_end_date"])
     )
     item_detail["season_watch_dates"] = (
@@ -564,7 +568,7 @@ def search_multi_catalog(
     """
     watchlist_items = WatchlistRepository.get_all()
     watched_lookup = {
-        (int(w["tmdb_id"]), w.get("media_type", "movie")): int(w.get("user_rating", 0))
+        (int(w["tmdb_id"]), w.get("media_type", "movie")): w.get("user_rating")
         for w in watchlist_items
     }
     watched_date_lookup = {

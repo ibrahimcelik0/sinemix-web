@@ -14,6 +14,7 @@ from app.features.recommendations.routes import recommendations_bp
 from app.features.main import main_bp
 from app.features.movies import movies_bp
 from app.features.profile import profile_bp
+from app.features.onboarding import onboarding_bp
 
 
 def create_app(config_name: str = None) -> Flask:
@@ -59,3 +60,4 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(main_bp)
     app.register_blueprint(movies_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(onboarding_bp)

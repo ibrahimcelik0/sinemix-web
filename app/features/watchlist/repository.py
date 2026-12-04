@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from flask import has_request_context, session
 
+from app.core.utils import normalize_rating
+
 MIN_WATCH_YEAR = 2020
 MAX_WATCH_YEAR = 2026
 DEFAULT_WATCH_YEAR = 2026
@@ -231,6 +233,16 @@ class WatchlistRepository:
                     continue
                 item_copy = dict(entry)
                 m_type = str(item_copy.get("media_type", "movie")).lower()
+                has_explicit_date = bool(
+                    item_copy.get("has_watched_date")
+                    or item_copy.get("watch_start_date")
+                    or item_copy.get("watch_end_date")
+                    or item_copy.get("watched_at")
+                    or item_copy.get("season_watch_dates")
+                )
+                if "has_watched_date" in item_copy and not item_copy.get("has_watched_date"):
+                    has_explicit_date = False
+
                 w_start, _, _ = parse_and_normalize_watched_date(
                     item_copy.get("watch_start_date") or item_copy.get("watched_at"),
                     item_copy.get("added_at"),
@@ -242,26 +254,34 @@ class WatchlistRepository:
                 if w_end < w_start:
                     w_start, w_end = w_end, w_start
 
+                item_copy["has_watched_date"] = has_explicit_date
+
                 if m_type == "tv":
-                    seasons_dates = normalize_tv_season_watch_dates(
-                        item_copy.get("season_watch_dates"),
-                        fallback_start=w_start,
-                        fallback_end=w_end,
+                    seasons_dates = (
+                        normalize_tv_season_watch_dates(
+                            item_copy.get("season_watch_dates"),
+                            fallback_start=w_start if has_explicit_date else "",
+                            fallback_end=w_end if has_explicit_date else "",
+                        )
+                        if has_explicit_date
+                        else []
                     )
                     if seasons_dates:
                         w_start = min(s["start_date"] for s in seasons_dates)
                         w_end = max(s["end_date"] for s in seasons_dates)
                         _, w_year, w_month = parse_and_normalize_watched_date(w_end)
                     item_copy["season_watch_dates"] = seasons_dates
-                    item_copy["watched_date_label"] = " • ".join(s["label"] for s in seasons_dates)
+                    item_copy["watched_date_label"] = " • ".join(s["label"] for s in seasons_dates) if seasons_dates else ""
                 else:
                     item_copy["season_watch_dates"] = []
-                    item_copy["watched_date_label"] = format_turkish_date_range(w_start, w_end)
+                    item_copy["watched_date_label"] = (
+                        format_turkish_date_range(w_start, w_end) if has_explicit_date else ""
+                    )
 
-                item_copy["watch_start_date"] = w_start
-                item_copy["watch_end_date"] = w_end
-                item_copy["watched_at"] = w_end
-                item_copy["watched_year"] = int(item_copy.get("watched_year") or w_year)
+                item_copy["watch_start_date"] = w_start if has_explicit_date else ""
+                item_copy["watch_end_date"] = w_end if has_explicit_date else ""
+                item_copy["watched_at"] = w_end if has_explicit_date else ""
+                item_copy["watched_year"] = int(item_copy.get("watched_year") or w_year or DEFAULT_WATCH_YEAR)
                 if not (MIN_WATCH_YEAR <= item_copy["watched_year"] <= MAX_WATCH_YEAR):
                     item_copy["watched_year"] = DEFAULT_WATCH_YEAR
                 item_copy["watched_month"] = int(item_copy.get("watched_month") or w_month)
@@ -302,43 +322,58 @@ class WatchlistRepository:
         if media_type not in ("movie", "tv"):
             media_type = "movie"
 
-        rating = max(1, min(10, int(float(item_data.get("user_rating", 8)))))
+        rating = normalize_rating(item_data.get("user_rating"))
         now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         raw_watched_at = item_data.get("watched_at")
         raw_start = item_data.get("watch_start_date") or raw_watched_at
         raw_end = item_data.get("watch_end_date") or raw_watched_at or raw_start
-
-        watch_start_date, _, _ = parse_and_normalize_watched_date(
-            raw_start,
-            item_data.get("added_at") or now_iso,
-        )
-        watch_end_date, watched_year, watched_month = parse_and_normalize_watched_date(
-            raw_end,
-            item_data.get("added_at") or now_iso,
-        )
-        if watch_end_date < watch_start_date:
-            watch_start_date, watch_end_date = watch_end_date, watch_start_date
-            _, watched_year, watched_month = parse_and_normalize_watched_date(watch_end_date)
-
-        # Diziler için sezon bazlı başlama & bitiş tarihleri
         raw_seasons = item_data.get("season_watch_dates")
         single_season_num = item_data.get("season_number")
-        if media_type == "tv":
-            if single_season_num and not raw_seasons:
-                raw_seasons = [{
-                    "season_number": int(single_season_num),
-                    "start_date": watch_start_date,
-                    "end_date": watch_end_date,
-                }]
-            season_watch_dates = normalize_tv_season_watch_dates(
-                raw_seasons,
-                fallback_start=watch_start_date,
-                fallback_end=watch_end_date,
-            )
-            watched_date_label = " • ".join(s["label"] for s in season_watch_dates)
+
+        # Tarih tamamen isteğe bağlıdır: kullanıcı kutucuğu işaretlemişse veya tarih göndermişse kaydedilir
+        if "has_watched_date" in item_data and item_data.get("has_watched_date") is not None:
+            has_watched_date = bool(item_data.get("has_watched_date"))
         else:
+            has_watched_date = bool(raw_start or raw_end or raw_seasons or single_season_num)
+
+        if has_watched_date:
+            watch_start_date, _, _ = parse_and_normalize_watched_date(
+                raw_start,
+                item_data.get("added_at") or now_iso,
+            )
+            watch_end_date, watched_year, watched_month = parse_and_normalize_watched_date(
+                raw_end,
+                item_data.get("added_at") or now_iso,
+            )
+            if watch_end_date < watch_start_date:
+                watch_start_date, watch_end_date = watch_end_date, watch_start_date
+                _, watched_year, watched_month = parse_and_normalize_watched_date(watch_end_date)
+
+            if media_type == "tv":
+                if single_season_num and not raw_seasons:
+                    raw_seasons = [{
+                        "season_number": int(single_season_num),
+                        "start_date": watch_start_date,
+                        "end_date": watch_end_date,
+                    }]
+                season_watch_dates = normalize_tv_season_watch_dates(
+                    raw_seasons,
+                    fallback_start=watch_start_date,
+                    fallback_end=watch_end_date,
+                )
+                watched_date_label = " • ".join(s["label"] for s in season_watch_dates)
+            else:
+                season_watch_dates = []
+                watched_date_label = format_turkish_date_range(watch_start_date, watch_end_date)
+        else:
+            _, watched_year, watched_month = parse_and_normalize_watched_date(
+                None,
+                item_data.get("added_at") or now_iso,
+            )
+            watch_start_date = ""
+            watch_end_date = ""
             season_watch_dates = []
-            watched_date_label = format_turkish_date_range(watch_start_date, watch_end_date)
+            watched_date_label = ""
 
         record: Dict[str, Any] = {
             "tmdb_id": tmdb_id,
@@ -348,6 +383,7 @@ class WatchlistRepository:
             "user_rating": rating,
             "genres": list(item_data.get("genres") or []),
             "keywords": list(item_data.get("keywords") or []),
+            "has_watched_date": has_watched_date,
             "watch_start_date": watch_start_date,
             "watch_end_date": watch_end_date,
             "watched_at": watch_end_date,
@@ -366,7 +402,10 @@ class WatchlistRepository:
         for idx, existing in enumerate(items):
             if int(existing.get("tmdb_id", 0)) == tmdb_id and existing.get("media_type") == media_type:
                 record["added_at"] = existing.get("added_at") or now_iso
-                if media_type == "tv":
+                if record["user_rating"] is None:
+                    # Puan gönderilmediyse (ör. yalnızca tarih güncellemesi) mevcut puanı koru
+                    record["user_rating"] = existing.get("user_rating")
+                if has_watched_date and media_type == "tv":
                     # Mevcut sezon tarihleriyle yeni gönderilen sezon tarihini birleştir
                     existing_seasons = {
                         int(s["season_number"]): s
@@ -389,7 +428,13 @@ class WatchlistRepository:
                         record["watched_year"] = wy
                         record["watched_month"] = wm
                         record["watched_date_label"] = " • ".join(s["label"] for s in merged_seasons)
-                elif not raw_start and not raw_end and existing.get("watched_at"):
+                elif (
+                    "has_watched_date" not in item_data
+                    and not raw_start
+                    and not raw_end
+                    and existing.get("has_watched_date")
+                    and existing.get("watched_at")
+                ):
                     es_at, _, _ = parse_and_normalize_watched_date(
                         existing.get("watch_start_date") or existing.get("watched_at"),
                         existing.get("added_at"),
@@ -398,6 +443,7 @@ class WatchlistRepository:
                         existing.get("watch_end_date") or existing.get("watched_at"),
                         existing.get("added_at"),
                     )
+                    record["has_watched_date"] = True
                     record["watch_start_date"] = es_at
                     record["watch_end_date"] = ee_at
                     record["watched_at"] = ee_at
@@ -456,7 +502,7 @@ class WatchlistRepository:
                 skipped_count += 1
                 continue
 
-            rating = max(1, min(10, int(float(item_data.get("user_rating", 8)))))
+            rating = normalize_rating(item_data.get("user_rating"))
             w_at, w_year, w_month = parse_and_normalize_watched_date(
                 item_data.get("watched_at"),
                 item_data.get("added_at") or now_iso,

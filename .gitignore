@@ -22,6 +22,7 @@ data/users.json
 data/otp_codes.json
 data/watchlists/
 data/watchlist.json
+data/feedback/
 
 # 1. Gizli anahtarlar, TMDB API key ve Gmail SMTP uygulama şifren
 .env

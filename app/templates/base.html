@@ -4,13 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SineMix{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#F4F3EF">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    {% block navbar %}{% endblock %}
-    {% block content %}{% endblock %}
+<body class="cinema-hall-body {% block body_class %}{% endblock %}">
+    <a href="#cinemaMainStage" class="skip-link">İçeriğe atla</a>
+    <!-- Üst sahne: aydınlık zemine yumuşakça geçen dergi tarzı şerit -->
+    <div class="cinema-hero-stage-backdrop" aria-hidden="true"></div>
+
+    <!-- İnce, Transparan, Kutusuz Üst Menü Şeridi -->
+    <header class="cinema-top-header">
+        {% block navbar %}{% endblock %}
+    </header>
+
+    <!-- Tam Ekran Genişliğinde (Full-Bleed) Ferah Sinema Salonu İçerik Alanı -->
+    <main class="cinema-fullbleed-main" id="cinemaMainStage">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>

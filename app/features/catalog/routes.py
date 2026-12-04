@@ -30,13 +30,21 @@ def discover():
     sort_by = request.args.get("sort_by", "popularity").strip()
 
     items = search_multi_catalog(query=q, media_type=media_type, genre=genre, sort_by=sort_by)
-    watchlist_count = len(WatchlistRepository.get_all())
+    watchlist_items = WatchlistRepository.get_all()
+    watchlist_count = len(watchlist_items)
+
+    from app.features.recommendations.services import get_time_of_day_movie_showcase
+    time_slot_showcase = get_time_of_day_movie_showcase(
+        current_user=get_current_user(),
+        watchlist_items=watchlist_items,
+    )
 
     return render_template(
         "catalog/discover.html",
         items=items,
         genres=get_available_genres(),
         watchlist_count=watchlist_count,
+        time_slot_showcase=time_slot_showcase,
         tmdb_live=is_tmdb_live_enabled(),
         active_page="discover",
     )

@@ -5,6 +5,7 @@ Yapımları TMDB/katalog detayları ile zenginleştirerek
 """
 
 from typing import Any, Dict, List
+from app.core.utils import normalize_rating
 from app.features.watchlist.repository import WatchlistRepository
 
 
@@ -28,8 +29,8 @@ def get_watchlist_stats() -> Dict[str, Any]:
     total = len(items)
     movie_count = sum(1 for i in items if i.get("media_type") == "movie")
     tv_count = sum(1 for i in items if i.get("media_type") == "tv")
-    ratings = [int(i.get("user_rating", 0)) for i in items]
-    avg_rating = round(sum(ratings) / total, 1) if total else 0.0
+    ratings = [int(i["user_rating"]) for i in items if i.get("user_rating") is not None]
+    avg_rating = round(sum(ratings) / len(ratings), 1) if ratings else 0.0
     liked_count = sum(1 for r in ratings if r >= 7)
 
     return {
@@ -48,7 +49,7 @@ def add_or_rate_watchlist_item(payload: Dict[str, Any]) -> Dict[str, Any]:
     """
     tmdb_id = int(payload["tmdb_id"])
     media_type = str(payload.get("media_type", "movie")).lower()
-    user_rating = max(1, min(10, int(float(payload.get("user_rating", 8)))))
+    user_rating = normalize_rating(payload.get("user_rating"))
 
     title = payload.get("title")
     poster_path = payload.get("poster_path")
@@ -74,6 +75,7 @@ def add_or_rate_watchlist_item(payload: Dict[str, Any]) -> Dict[str, Any]:
         "user_rating": user_rating,
         "genres": genres,
         "keywords": keywords,
+        "has_watched_date": payload.get("has_watched_date"),
         "watched_at": payload.get("watched_at"),
         "watch_start_date": payload.get("watch_start_date"),
         "watch_end_date": payload.get("watch_end_date"),

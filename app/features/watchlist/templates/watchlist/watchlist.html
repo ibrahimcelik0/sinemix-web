@@ -8,6 +8,8 @@
     {% include "navbar.html" %}
 {% endblock %}
 
+{% from "partials/card_actions.html" import stars_text, ribbon_text %}
+
 {% block content %}
     <div class="platform-container">
         <header class="section-hero compact-hero">
@@ -99,22 +101,23 @@
                              data-media-type="{{ item.media_type }}"
                              data-title="{{ item.title }}"
                              data-poster="{{ item.poster_path }}"
-                             data-watched-at="{{ item.watched_at }}"
-                             data-watch-start="{{ item.watch_start_date }}"
-                             data-watch-end="{{ item.watch_end_date }}"
-                             data-watched-label="{{ item.watched_date_label }}"
+                             data-watched-at="{{ item.watched_at if item.has_watched_date else '' }}"
+                             data-watch-start="{{ item.watch_start_date if item.has_watched_date else '' }}"
+                             data-watch-end="{{ item.watch_end_date if item.has_watched_date else '' }}"
+                             data-has-watched-date="{{ 'true' if item.has_watched_date else 'false' }}"
+                             data-watched-label="{{ item.watched_date_label if item.has_watched_date else '' }}"
                              data-season-dates='{{ (item.season_watch_dates or []) | tojson }}'
                              data-genres='{{ item.genres | tojson }}'
-                             data-keywords='{{ item.keywords | tojson }}'>
+                             data-keywords='{{ item.keywords | tojson }}'
+                             data-in-watchlist="true"
+                             data-user-rating="{{ item.user_rating or '' }}">
 
                         <div class="media-poster-wrap">
                             <span class="media-badge-type {{ item.media_type }}">
                                 {{ 'DİZİ' if item.media_type == 'tv' else 'FİLM' }}
                             </span>
 
-                            <div class="watched-ribbon">
-                                ✓ İzlendi (<strong class="user-rating-val">{{ item.user_rating }}</strong>/10)
-                            </div>
+                            <div class="watched-ribbon">{{ ribbon_text(item.user_rating) }}</div>
 
                             <a href="{{ url_for('catalog.detail', media_type=item.media_type, tmdb_id=item.tmdb_id) }}" class="poster-link">
                                 <img src="{{ item.poster_path or '/static/img/no-poster.svg' }}" alt="{{ item.title }}" loading="lazy" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
@@ -142,81 +145,22 @@
                                 {% endif %}
                             </p>
 
-                            <div class="quick-rate-box">
-                                <div class="quick-rate-header">
-                                    <span class="rate-label">✓ İzlendi (Puanın: <strong class="gold-text">{{ item.user_rating }}/10</strong>)</span>
-                                    <div style="display: inline-flex; align-items: center; gap: 6px;">
-                                        <button type="button" class="card-watch-confirm-btn is-watched-confirmed">
-                                            ✓ İzlendi ({{ item.user_rating }}/10)
-                                        </button>
-                                        <button type="button" class="remove-watchlist-btn" title="Listeden Çıkar">
-                                            🗑️ Çıkar
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="rating-number-bar">
-                                    {% for r in range(1, 11) %}
-                                        <button type="button"
-                                                class="rate-num-btn {{ 'selected' if item.user_rating == r else '' }}"
-                                                data-rating="{{ r }}"
-                                                title="{{ r }}/10 Puan Seç">
-                                            {{ r }}
-                                        </button>
-                                    {% endfor %}
-                                </div>
-                                <div class="card-watched-date-row">
-                                    {% if item.media_type == 'movie' %}
-                                        <div class="card-date-summary-line">
-                                            <span class="watched-date-label">🎬 İzleme Aralığı:</span>
-                                            <span class="watched-range-pretty-pill card-pretty-date-pill">📅 {{ item.watched_date_label }}</span>
-                                        </div>
-                                        <div class="card-date-inputs-line">
-                                            <input type="date"
-                                                   class="watched-date-input card-watch-start-input"
-                                                   min="2020-01-01"
-                                                   max="2026-12-31"
-                                                   value="{{ item.watch_start_date }}"
-                                                   title="Başlama Tarihi">
-                                            <span class="date-range-arrow">→</span>
-                                            <input type="date"
-                                                   class="watched-date-input card-watch-end-input"
-                                                   min="2020-01-01"
-                                                   max="2026-12-31"
-                                                   value="{{ item.watch_end_date }}"
-                                                   title="Bitiş Tarihi">
-                                        </div>
-                                    {% else %}
-                                        <div class="card-date-summary-line">
-                                            <span class="watched-date-label">📺 Sezon İzleme Tarihleri:</span>
-                                        </div>
-                                        <div class="card-season-chips-wrap">
-                                            {% for s_entry in item.season_watch_dates %}
-                                                <span class="season-date-chip">📺 {{ s_entry.label }}</span>
-                                            {% endfor %}
-                                        </div>
-                                        <div class="card-date-inputs-line">
-                                            <select class="watched-season-select card-season-select" title="Sezon Seç">
-                                                {% for s_num in range(1, 11) %}
-                                                    <option value="{{ s_num }}">{{ s_num }}. Sezon</option>
-                                                {% endfor %}
-                                            </select>
-                                            <input type="date"
-                                                   class="watched-date-input card-watch-start-input"
-                                                   min="2020-01-01"
-                                                   max="2026-12-31"
-                                                   value="{{ item.season_watch_dates[0].start_date if item.season_watch_dates else item.watch_start_date }}"
-                                                   title="Sezona Başlama Tarihi">
-                                            <span class="date-range-arrow">→</span>
-                                            <input type="date"
-                                                   class="watched-date-input card-watch-end-input"
-                                                   min="2020-01-01"
-                                                   max="2026-12-31"
-                                                   value="{{ item.season_watch_dates[0].end_date if item.season_watch_dates else item.watch_end_date }}"
-                                                   title="Sezonu Bitirme Tarihi">
-                                        </div>
-                                    {% endif %}
-                                </div>
+                            <div class="card-actions">
+                                <button type="button" class="card-rate-btn"
+                                        aria-label="{{ item.title }} için puanını {{ 'değiştir' if item.user_rating else 'ver' }}">
+                                    {{ stars_text(item.user_rating) }}
+                                </button>
+                                <button type="button" class="remove-watchlist-btn btn-text"
+                                        aria-label="{{ item.title }} yapımını listeden çıkar">
+                                    Listeden çıkar
+                                </button>
                             </div>
+                            <div class="card-quickrate-anchor"></div>
+                            {% if item.media_type == 'movie' %}
+                                <div class="card-saved-date-meta" {{ '' if (item.has_watched_date and item.watched_date_label) else 'hidden' }}>
+                                    📅 {{ item.watched_date_label }}
+                                </div>
+                            {% endif %}
                         </div>
                     </article>
                 {% endfor %}
@@ -232,7 +176,7 @@
             <div class="empty-filter-state">
                 <div class="empty-icon">📋</div>
                 <h3>Henüz İzlediğiniz Bir Yapım Eklenmedi</h3>
-                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
+                <div class="u-actions-center">
                     <a href="{{ url_for('catalog.discover') }}" class="btn-gold-action">🔍 Keşfet'e Git ve Puanla</a>
                 </div>
             </div>

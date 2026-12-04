@@ -1,0 +1,142 @@
+{% if time_slot_showcase is defined and time_slot_showcase %}
+    <section class="timeslot-showcase-wrapper" id="timeSlotShowcaseSection">
+        {% if not time_slot_showcase.is_authenticated %}
+            <!-- Misafir Modu: Kilitli Vitrin Kartı (Film ve Neden İzlenmeli İçeriği Gizli) -->
+            <div class="timeslot-glass-card timeslot-locked-card">
+                <div class="timeslot-locked-glow"></div>
+                <div class="timeslot-locked-inner">
+                    <div class="timeslot-header-badges">
+                        <span class="timeslot-slot-pill">{{ time_slot_showcase.slot.badge }}</span>
+                        <span class="timeslot-members-only-pill">🔒 Üyelere Özel Seans</span>
+                    </div>
+
+                    <h2 class="timeslot-locked-title">
+                        🎬 Günün Vaktine Özel Film Seçkisi & "Neden İzlenmeli?" Rehberi
+                    </h2>
+
+                    <p class="timeslot-locked-desc">
+                        {{ time_slot_showcase.locked_message }}
+                    </p>
+
+                    <div class="timeslot-locked-actions">
+                        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn-gold-action">
+                            🔑 Giriş Yap
+                        </a>
+                        <a href="{{ url_for('auth.register', next=request.path) }}" class="btn-secondary-action">
+                            ✨ Ücretsiz Katıl (Kayıt Ol)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% elif time_slot_showcase.movie %}
+            {% set m = time_slot_showcase.movie %}
+            <!-- Giriş Yapmış Üyelere Özel: Günün Vaktine Özel Film Vitrin Kartı -->
+            <div class="timeslot-glass-card timeslot-member-card"
+                 id="timeSlotMemberCard"
+                 data-tmdb-id="{{ m.tmdb_id }}"
+                 data-media-type="movie"
+                 data-title="{{ m.title }}"
+                 data-poster="{{ m.poster_path }}"
+                 data-genres='{{ m.genres | tojson }}'
+                 data-keywords='{{ m.keywords | tojson }}'>
+
+                <div class="timeslot-backdrop-bg"
+                     id="timeSlotBackdropBg"
+                     style="background-image: url('{{ m.backdrop_path or m.poster_path }}');"></div>
+                <div class="timeslot-backdrop-overlay"></div>
+
+                <!-- Daha Önce İzlenmişse Beliren Kişisel Yedek Öneri Bilgi Rozeti -->
+                <div class="timeslot-fallback-notice-banner"
+                     id="timeSlotFallbackBanner"
+                     {{ '' if time_slot_showcase.is_fallback else 'hidden' }}>
+                    <span class="fallback-sparkle-icon">✨</span>
+                    <span id="timeSlotFallbackNoticeText">
+                        {{ time_slot_showcase.fallback_notice or 'Sen aslında bunu izlemişsin! O yüzden sana özel, henüz izlemediğin şu filmi seçtik:' }}
+                    </span>
+                </div>
+
+                <div class="timeslot-content-grid">
+                    <!-- Sol: Film Afişi -->
+                    <div class="timeslot-poster-col">
+                        <a href="{{ url_for('catalog.detail', media_type='movie', tmdb_id=m.tmdb_id) }}"
+                           id="timeSlotPosterLink"
+                           class="timeslot-poster-frame">
+                            <span class="media-badge-type movie">GÜNÜN SEANSI</span>
+                            <img id="timeSlotPosterImg"
+                                 src="{{ m.poster_path or '/static/img/no-poster.svg' }}"
+                                 alt="{{ m.title }}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
+                        </a>
+                    </div>
+
+                    <!-- Sağ: Atmosfer Başlığı, Film Detayı, Neden İzlenmeli? Kutusu ve Hızlı İzledim Aksiyonu -->
+                    <div class="timeslot-info-col">
+                        <div class="timeslot-header-badges">
+                            <span class="timeslot-slot-pill" id="timeSlotBadgeText">{{ time_slot_showcase.slot.badge }}</span>
+                            <span class="timeslot-vibe-label" id="timeSlotTitleText">{{ time_slot_showcase.slot.title }}</span>
+                            <span class="timeslot-score-pill" id="timeSlotScoreText">⭐ {{ m.vote_average }} / 10</span>
+                            <span class="timeslot-year-pill" id="timeSlotYearText">📅 {{ m.release_year }}</span>
+                        </div>
+
+                        <h2 class="timeslot-movie-title">
+                            <a href="{{ url_for('catalog.detail', media_type='movie', tmdb_id=m.tmdb_id) }}"
+                               id="timeSlotTitleLink">
+                                {{ m.title }}
+                            </a>
+                        </h2>
+
+                        <div class="timeslot-genre-pills" id="timeSlotGenresRow">
+                            {% for g in m.genres %}
+                                <span class="detail-genre-pill matched">{{ g }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <p class="timeslot-movie-overview" id="timeSlotOverviewText">
+                            {{ m.overview }}
+                        </p>
+
+                        <!-- "Neden İzlenmeli?" Editoryal Kutu -->
+                        <div class="timeslot-why-watch-box">
+                            <div class="timeslot-why-header">
+                                <span class="why-icon">💡</span>
+                                <strong>Neden İzlenmeli?</strong>
+                            </div>
+                            <p class="timeslot-why-headline" id="timeSlotWhyHeadline">
+                                {{ m.why_watch_headline }}
+                            </p>
+                            <ul class="timeslot-why-list" id="timeSlotWhyList">
+                                {% for pt in m.why_watch_points %}
+                                    <li>{{ pt }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <!-- Tek Tıkla Puanla & "İzledim / Listeme Ekle" Barı -->
+                        <div class="timeslot-actions-bar">
+                            <div class="timeslot-rate-and-date">
+                                <div class="timeslot-rating-group">
+                                    <span class="timeslot-rate-lbl" id="timeSlotRatePrompt">
+                                        Puanın <span class="text-muted">(isteğe bağlı)</span>
+                                    </span>
+                                    <div id="timeSlotStars"></div>
+                                </div>
+                            </div>
+
+                            <div class="timeslot-cta-buttons">
+                                <button type="button" id="timeSlotMarkWatchedBtn" class="btn-primary">
+                                    ✓ İzledim
+                                </button>
+                                <a href="{{ url_for('catalog.detail', media_type='movie', tmdb_id=m.tmdb_id) }}"
+                                   id="timeSlotDetailBtn"
+                                   class="btn-secondary">
+                                    Filmi incele
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}

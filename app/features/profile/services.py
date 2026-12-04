@@ -17,6 +17,7 @@ Profile feature iş mantığı:
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.core.utils import rating_or
 from app.features.catalog.repository import CatalogRepository, extract_genre_names
 from app.features.catalog.services import get_all_collections
 from app.features.watchlist.repository import parse_and_normalize_watched_date
@@ -216,7 +217,7 @@ def _build_single_period_stats(
     # Yılın Favori Yapımı (En yüksek puan verilen, eşitlikte en son izlenen)
     sorted_by_fav = sorted(
         period_items,
-        key=lambda x: (int(x.get("user_rating", 0)), str(x.get("watched_at", ""))),
+        key=lambda x: (rating_or(x, 0), str(x.get("watched_at", ""))),
         reverse=True,
     )
     best = sorted_by_fav[0]
@@ -224,7 +225,7 @@ def _build_single_period_stats(
         "tmdb_id": int(best.get("tmdb_id", 0)),
         "media_type": best.get("media_type", "movie"),
         "title": best.get("title", "Bilinmeyen Yapım"),
-        "user_rating": int(best.get("user_rating", 8)),
+        "user_rating": rating_or(best, 8),
         "watched_at": best.get("watched_at", ""),
         "watched_date_label": best.get("watched_date_label") or best.get("watched_at", ""),
         "poster_path": best.get("poster_path", "/static/img/no-poster.svg"),

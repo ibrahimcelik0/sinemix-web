@@ -1,0 +1,398 @@
+/* ==========================================================================
+   SineMix Bileşen Katmanı
+   style.css'ten SONRA yüklenir. Ortak düğme sistemi, etkileşim durumları,
+   poster oranı, erişilebilirlik ve aydınlık tema temel kuralları.
+   Tüm değerler tokens.css değişkenlerinden okunur.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Temel öğeler
+   -------------------------------------------------------------------------- */
+html,
+body.cinema-hall-body {
+    background-color: var(--color-bg) !important;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--fs-md);
+    line-height: var(--lh-base);
+}
+
+h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); }
+h3, h4 { line-height: var(--lh-tight); }
+
+::selection {
+    background: rgba(var(--rgb-accent), 0.18);
+    color: var(--color-text);
+}
+
+/* Gradyan metin efektleri yerine düz, yüksek kontrastlı başlıklar */
+.navbar .logo,
+.section-main-title,
+.filter-page-title,
+.detail-main-title {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--color-text) !important;
+}
+
+.navbar .logo,
+.cinema-hall-body .navbar .logo {
+    color: var(--color-accent) !important;
+    font-size: var(--fs-lg) !important;
+}
+
+.detail-main-title {
+    font-size: var(--fs-2xl) !important;
+    line-height: var(--lh-tight) !important;
+}
+
+/* Üst sahne: koyu sinema fotoğrafı yerine dergi tarzı sade aydınlık zemin */
+.cinema-hero-stage-backdrop {
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--rgb-accent), 0.06) 0%, transparent 60%),
+        linear-gradient(to bottom, var(--color-surface) 0%, var(--color-bg) 100%) !important;
+    height: 420px !important;
+    min-height: 0 !important;
+}
+
+/* İçeriğe atla bağlantısı (klavye kullanıcıları için) */
+.skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: calc(-1 * var(--space-8));
+    z-index: 1000;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: top var(--transition-fast);
+}
+
+.skip-link:focus { top: var(--space-4); }
+
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Görünür odak halkası (tüm etkileşimli öğeler)
+   -------------------------------------------------------------------------- */
+:focus-visible {
+    outline: 2px solid var(--color-accent) !important;
+    outline-offset: 2px !important;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-accent) !important;
+    outline-offset: 0 !important;
+    box-shadow: var(--focus-ring) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Düğme sistemi
+   Birincil: sayfa başına tek ana eylem · İkincil: çerçeveli · Metin: sade
+   Eski sınıflar bu üç stile bağlanır.
+   -------------------------------------------------------------------------- */
+.btn-primary,
+.btn-secondary,
+.btn-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast),
+                border-color var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+}
+
+.btn-primary,
+.btn-gold-action,
+.auth-submit-btn,
+.cinema-hall-body .navbar .nav-register-btn,
+.apply-filters-btn,
+.btn-submit {
+    background: var(--color-accent) !important;
+    color: var(--color-on-accent) !important;
+    border: 1px solid var(--color-accent) !important;
+    box-shadow: var(--shadow-sm) !important;
+    min-height: var(--tap-min);
+}
+
+.btn-primary:hover,
+.btn-gold-action:hover,
+.auth-submit-btn:hover,
+.cinema-hall-body .navbar .nav-register-btn:hover,
+.apply-filters-btn:hover,
+.btn-submit:hover {
+    background: var(--color-accent-hover) !important;
+    border-color: var(--color-accent-hover) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.btn-secondary,
+.btn-secondary-action,
+.btn-danger-action,
+.btn-cancel,
+.empty-reset-btn,
+.reset-filters-btn,
+.back-home-pill,
+.btn-season-mark-all,
+.btn-trailer-play {
+    background: transparent !important;
+    color: var(--color-text) !important;
+    border: 1px solid var(--color-border-strong) !important;
+    box-shadow: none !important;
+    min-height: var(--tap-min);
+}
+
+.btn-secondary:hover,
+.btn-secondary-action:hover,
+.btn-cancel:hover,
+.empty-reset-btn:hover,
+.reset-filters-btn:hover,
+.back-home-pill:hover,
+.btn-season-mark-all:hover,
+.btn-trailer-play:hover {
+    background: rgba(var(--rgb-ink), 0.06) !important;
+    border-color: var(--color-text) !important;
+}
+
+.btn-danger-action {
+    color: var(--color-danger) !important;
+    border-color: rgba(var(--rgb-danger), 0.4) !important;
+}
+
+.btn-danger-action:hover {
+    background: rgba(var(--rgb-danger), 0.08) !important;
+    border-color: var(--color-danger) !important;
+}
+
+.btn-text {
+    background: transparent;
+    color: var(--color-accent);
+    border: none;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+}
+
+.btn-text:hover {
+    background: rgba(var(--rgb-accent), 0.08);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Basılma (active) durumu: tüm düğmeler ve tıklanabilir kartlar */
+button:not(:disabled):active,
+[role="button"]:active,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-text:active,
+.btn-gold-action:active,
+.btn-secondary-action:active,
+.btn-danger-action:active,
+.auth-submit-btn:active,
+.nav-register-btn:active,
+.segment-btn:active,
+.view-mode-btn:active,
+.genre-chip:active,
+.col-filter-btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primary:active,
+.btn-gold-action:active,
+.auth-submit-btn:active,
+.cinema-hall-body .navbar .nav-register-btn:active {
+    background: var(--color-accent-active) !important;
+    border-color: var(--color-accent-active) !important;
+    box-shadow: none !important;
+}
+
+button:disabled,
+.btn-primary[aria-disabled="true"],
+.btn-gold-action:disabled,
+.auth-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Dokunma alanı ≥ 44×44 px */
+.glass-modal-close,
+.flash-close-btn,
+.unified-search-clear,
+.view-mode-btn,
+.segment-btn,
+.rating-pill,
+.type-tab,
+.col-filter-btn {
+    min-height: var(--tap-min);
+    min-width: var(--tap-min);
+}
+
+/* --------------------------------------------------------------------------
+   4. Poster: her yerde 2:3
+   -------------------------------------------------------------------------- */
+.poster,
+.media-poster-wrap,
+.poster-alani,
+.detail-poster-card,
+.similar-poster-wrap,
+.timeslot-poster-frame {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--color-surface);
+}
+
+.poster img,
+.media-poster-wrap img,
+.poster-alani img,
+.detail-poster-card img,
+.similar-poster-wrap img,
+.timeslot-poster-frame img,
+.glass-modal-poster,
+.watch-date-modal-poster,
+.bar-thumb-img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    width: 100%;
+    height: auto;
+}
+
+.glass-modal-poster,
+.watch-date-modal-poster {
+    width: 80px !important;
+    height: auto !important;
+}
+
+.bar-thumb-link,
+.bar-thumb-img {
+    width: 48px !important;
+    height: auto !important;
+}
+
+.catalog-grid.view-bar .media-poster-wrap {
+    width: 48px !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3 !important;
+}
+
+/* Görsel üstündeki rozetler: zemin görselden bağımsız okunabilsin diye opak */
+.media-poster-wrap::after {
+    display: none !important;
+}
+
+.media-badge-type {
+    background: var(--color-accent) !important;
+    color: var(--color-on-accent) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.media-badge-type.tv {
+    background: var(--color-info) !important;
+    color: var(--color-on-accent) !important;
+}
+
+.watched-ribbon {
+    background: var(--color-success) !important;
+    color: var(--color-on-accent) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.cinema-hall-body .segment-btn .segment-count {
+    background: rgba(var(--rgb-ink), 0.08) !important;
+    color: var(--color-text-secondary) !important;
+}
+
+.cinema-hall-body .segment-btn.active .segment-count {
+    background: rgba(var(--rgb-accent), 0.12) !important;
+    color: var(--color-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Kart ve bağlantı etkileşimleri
+   -------------------------------------------------------------------------- */
+a {
+    color: inherit;
+}
+
+a:hover {
+    color: var(--color-accent);
+}
+
+.media-card,
+.similar-glass-card {
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.media-card:hover,
+.similar-glass-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.media-card:focus-within {
+    box-shadow: var(--focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   6. Hareket azaltma tercihi
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   7. Yardımcı sınıflar (inline stillerin yerine)
+   -------------------------------------------------------------------------- */
+.u-m-0 { margin: 0 !important; }
+.u-mb-0 { margin-bottom: 0 !important; }
+.u-mb-1 { margin-bottom: var(--space-1) !important; }
+.u-w-full { width: 100%; }
+.u-cluster { display: inline-flex; align-items: center; gap: var(--space-2); }
+.u-actions-center {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.page-eyebrow { display: inline-flex; margin-bottom: var(--space-3); }
+.page-title { margin-bottom: var(--space-2) !important; }
+.page-lead {
+    margin: 0;
+    max-width: 760px;
+    color: var(--color-text-muted);
+    font-size: var(--fs-md);
+}

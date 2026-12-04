@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SineMix - Bana Özel Top 10 Öneriler{% endblock %}
+{% block title %}Sana özel öneriler · SineMix{% endblock %}
 
 {% block body_class %}page-home{% endblock %}
 
@@ -9,146 +9,83 @@
 {% endblock %}
 
 {% block content %}
-    <div class="platform-container">
-        <header class="section-hero compact-hero">
-            <div class="hero-left">
-                <h1 class="section-main-title">✨ Sana Özel Top 10 Öneri</h1>
-                <span class="api-status-pill" id="recsEngineStatusPill">
-                    <span class="status-dot {{ 'live' if not watchlist_empty else 'local' }}"></span>
-                    {% if not watchlist_empty %}
-                        Dinamik Ağırlıklı Algoritma • <strong>{{ profile.preferred_format_label }}</strong> ({{ watchlist_count }} izlenen yapım analiz edildi)
-                    {% else %}
-                        🌟 Başlangıç Seçkisi (Cold-Start Top 10) • Puan verdikçe zevkine göre anında güncellenir
-                    {% endif %}
-                </span>
-            </div>
-            <div class="hero-actions">
-                {% if current_user %}
-                    <a href="{{ url_for('watchlist.watchlist_page') }}" class="back-home-pill">
-                        📋 İzleme Listem (<span id="recsWatchlistCountText">{{ watchlist_count }}</span>)
-                    </a>
+    <div class="platform-container recs-page">
+        <header class="recs-header">
+            <p class="page-eyebrow">Öneriler</p>
+            <h1 class="page-title">Sana özel öneriler</h1>
+            <p class="page-lead" id="recsLead">
+                {% if watchlist_empty %}
+                    Birkaç yapım işaretle; öneriler zevkine göre anında şekillensin.
                 {% else %}
-                    <a href="{{ url_for('auth.login', next=request.path) }}" class="btn-gold-action">
-                        🔐 Kalıcı Kayıt İçin Oturum Aç
-                    </a>
+                    <span id="recsWatchlistCountText">{{ watchlist_count }}</span> izlediğin yapıma göre hazırlandı.
                 {% endif %}
+            </p>
+            <div class="recs-taste" id="recsTaste" {{ 'hidden' if watchlist_empty else '' }}>
+                <span class="recs-taste__label">Zevkin:</span>
+                <ul class="recs-taste__chips" id="recsTasteChips">
+                    {% for g in profile.favorite_genres[:4] %}<li class="chip chip--static">{{ g.name }}</li>{% endfor %}
+                    {% if profile.preferred_format_label %}<li class="chip chip--static chip--muted">{{ profile.preferred_format_label }}</li>{% endif %}
+                </ul>
             </div>
         </header>
 
-        <!-- Kullanıcı Zevk Profili Özeti (Tür & Format Ağırlıkları) -->
-        <section class="profile-summary-card compact-summary-bar" id="recsProfileSummaryCard" {{ 'hidden' if watchlist_empty else '' }}>
-            <div class="taste-group">
-                <span class="taste-title">🎯 Favori Tür Ağırlıkların:</span>
-                <div class="taste-chips" id="recsFavoriteGenresChips">
-                    {% for g in profile.favorite_genres %}
-                        <span class="taste-chip positive">{{ g.name }} <small>+{{ g.weight }}</small></span>
-                    {% endfor %}
-                    {% for g in profile.disliked_genres %}
-                        <span class="taste-chip negative">{{ g.name }} <small>{{ g.weight }}</small></span>
-                    {% endfor %}
-                </div>
+        <!-- Henüz izleme verisi yok: yönlendirici boş durum -->
+        <section class="recs-coldstart" id="recsColdStart" hidden>
+            <div>
+                <h2 class="recs-coldstart__title">Henüz izlediğin bir yapım yok</h2>
+                <p class="recs-coldstart__text">5 film seç, önerilerini senin zevkine göre hazırlayalım. Şimdilik herkesin sevdiği yapımları gösteriyoruz.</p>
             </div>
-            <div class="taste-group">
-                <span class="taste-title">🎬 Format Eğilimin:</span>
-                <div class="taste-chips" id="recsFormatAffinityChip">
-                    <span class="taste-chip keyword">{{ profile.preferred_format_label }}</span>
-                </div>
-            </div>
+            {% if current_user %}
+                <a href="{{ url_for('onboarding.start') }}" class="btn-primary">Film seçmeye başla</a>
+            {% else %}
+                <a href="{{ url_for('catalog.discover') }}" class="btn-primary">Keşfet'te film işaretle</a>
+            {% endif %}
         </section>
 
-        <!-- En İyi 10 Öneri Kart Düzeni (İzledim İşaretlendiğinde Otomatik Düşer ve Sıradaki Gelir) -->
-        <div class="catalog-grid view-grid top-ten-recommendations-grid" id="recommendationsGrid" data-page-size="10">
-            {% for item in recommendations %}
-                <article class="media-card recommendation-card"
-                         data-tmdb-id="{{ item.tmdb_id }}"
-                         data-media-type="{{ item.media_type }}"
-                         data-title="{{ item.title }}"
-                         data-year="{{ item.release_year }}"
-                         data-poster="{{ item.poster_path }}"
-                         data-match-score="{{ item.match_score }}"
-                         data-match-badge="{{ item.match_badge_text }}"
-                         data-why="{{ item.why_recommended }}"
-                         data-genres='{{ item.genres | tojson }}'
-                         data-matched-genres='{{ item.matched_genres | tojson }}'
-                         data-keywords='{{ item.keywords | tojson }}'
-                         data-matched-keywords='{{ item.matched_keywords | tojson }}'
-                         data-seed-sources='{{ (item.seed_sources or []) | tojson }}'>
+        <p class="sr-only" id="recsStatus" role="status" aria-live="polite">Önerilerin hazırlanıyor…</p>
 
-                    <div class="media-poster-wrap">
-                        <span class="media-badge-type {{ item.media_type }}">
-                            {{ 'DİZİ' if item.media_type == 'tv' else 'FİLM' }}
-                        </span>
-
-                        <div class="match-score-badge {{ 'high-match' if item.match_score >= 85 else ('mid-match' if item.match_score >= 70 else '') }}">
-                            {{ item.match_badge_text }}
-                        </div>
-
-                        <div class="watched-ribbon" hidden>
-                            ✓ İzlendi (<strong class="user-rating-val"></strong>/10)
-                        </div>
-
-                        <a href="{{ url_for('catalog.detail', media_type=item.media_type, tmdb_id=item.tmdb_id) }}" class="poster-link">
-                            <img src="{{ item.poster_path or '/static/img/no-poster.svg' }}" alt="{{ item.title }}" loading="lazy" onerror="this.onerror=null;this.src='/static/img/no-poster.svg';">
-                        </a>
+        <!-- Satırlar (recs.js doldurur). Yüklenirken iskelet gösterilir. -->
+        <div class="recs-rows" id="recsRows" aria-busy="true">
+            {% for r in range(3) %}
+                <section class="smx-row smx-row--skeleton" aria-hidden="true">
+                    <div class="smx-row__head">
+                        <span class="skeleton skeleton-card__line recs-skel-title"></span>
                     </div>
-
-                    <div class="media-card-body">
-                        <div class="media-meta-row">
-                            <span class="tmdb-score">⭐ {{ item.vote_average }}</span>
-                            <span class="card-year-inline">{{ item.release_year }}</span>
-                            <div class="genre-tags">
-                                {% for g in item.genres[:2] %}
-                                    <span class="genre-tag {{ 'matched' if g in item.matched_genres else '' }}">{{ g }}</span>
-                                {% endfor %}
+                    <div class="smx-row__track">
+                        {% for c in range(6) %}
+                            <div class="rec-card">
+                                <span class="skeleton skeleton-card__poster"></span>
+                                <span class="skeleton skeleton-card__line"></span>
+                                <span class="skeleton skeleton-card__line skeleton-card__line--short"></span>
                             </div>
-                        </div>
-
-                        <h3 class="media-title">
-                            <a href="{{ url_for('catalog.detail', media_type=item.media_type, tmdb_id=item.tmdb_id) }}">{{ item.title }}</a>
-                        </h3>
-
-                        <p class="media-overview">{{ item.overview }}</p>
-
-                        <button type="button" class="why-modal-trigger-btn" aria-haspopup="dialog">
-                            <span class="sparkle-icon">✨</span>
-                            <span>Neden Önerildi?</span>
-                            <span class="why-score-pill">%{{ item.match_score }} Uyum</span>
-                        </button>
-
-                        <div class="quick-rate-box">
-                            <div class="quick-rate-header">
-                                <span class="rate-label">Puan Seç (1-10):</span>
-                                <button type="button" class="card-watch-confirm-btn">
-                                    🎬 İzledim
-                                </button>
-                            </div>
-                            <div class="rating-number-bar">
-                                {% for r in range(1, 11) %}
-                                    <button type="button"
-                                            class="rate-num-btn"
-                                            data-rating="{{ r }}"
-                                            title="{{ r }}/10 Puan Seç">
-                                        {{ r }}
-                                    </button>
-                                {% endfor %}
-                            </div>
-                        </div>
+                        {% endfor %}
                     </div>
-                </article>
+                </section>
             {% endfor %}
+            <p class="recs-loading-text" aria-hidden="true">Önerilerin hazırlanıyor…</p>
         </div>
 
-        <div id="recsEmptyStateBox" class="empty-filter-state" {{ '' if not recommendations else 'hidden' }}>
-            <div class="empty-icon">✨</div>
-            <h3>Katalogdaki Tüm Yapımları İzlediniz!</h3>
-            <p>İzleme listenizde olmayan yeni yapımlar eklendiğinde burada görünecek.</p>
-        </div>
+        <!-- Hata ve "hepsini izledin" durumları -->
+        <section class="empty-state" id="recsErrorState" hidden>
+            <h2 class="empty-state__title">Öneriler yüklenemedi</h2>
+            <p class="empty-state__text" id="recsErrorText">Bağlantını kontrol edip tekrar dene.</p>
+            <button type="button" class="btn-primary" id="recsRetryBtn">Tekrar dene</button>
+        </section>
+
+        <section class="empty-state" id="recsEmptyState" hidden>
+            <h2 class="empty-state__title">Önerebileceğimiz yeni yapım kalmadı</h2>
+            <p class="empty-state__text">Katalogdaki yapımların hepsini izlemiş ya da elemişsin. Yeni yapımlar eklendiğinde burada görünecek; bu arada bir yapım talep edebilirsin.</p>
+            <a href="{{ url_for('catalog.discover') }}" class="btn-secondary">Keşfet'e göz at</a>
+        </section>
+
+        <!-- Günün vaktine özel film vitrini (yalnızca üyeler) -->
+        {% include "partials/time_slot_showcase.html" %}
     </div>
 
     <!-- Transparan (Glassmorphism) "Neden Önerildi?" Modal Penceresi -->
     <div id="whyRecommendedModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="whyModalTitle" hidden>
         <div class="glass-modal-dialog">
-            <button type="button" id="closeWhyModalBtn" class="glass-modal-close" aria-label="Pencereyi Kapat">×</button>
+            <button type="button" id="closeWhyModalBtn" class="glass-modal-close" aria-label="Pencereyi kapat">×</button>
 
             <div class="glass-modal-header">
                 <img id="whyModalPoster" src="" alt="" class="glass-modal-poster">
@@ -164,20 +101,24 @@
 
             <div class="glass-modal-body">
                 <div class="modal-reason-section" id="whyModalSourcesSection">
-                    <h4 class="modal-section-heading">🎬 Referans Alınan Yüksek Puanlı Yapımların</h4>
+                    <h4 class="modal-section-heading">Referans alınan yapımların</h4>
                     <div id="whyModalSourcesList" class="modal-pill-list"></div>
                 </div>
 
                 <div class="modal-reason-section" id="whyModalGenresSection">
-                    <h4 class="modal-section-heading">🎭 İlgi Profilinle Eşleşen Türler</h4>
+                    <h4 class="modal-section-heading">Zevkinle eşleşen türler</h4>
                     <div id="whyModalGenresList" class="modal-pill-list"></div>
                 </div>
 
                 <div class="modal-reason-section" id="whyModalKeywordsSection">
-                    <h4 class="modal-section-heading">🔑 Ortak Anahtar Kelimeler & Temalar</h4>
+                    <h4 class="modal-section-heading">Ortak temalar</h4>
                     <div id="whyModalKeywordsList" class="modal-pill-list"></div>
                 </div>
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{{ url_for('static', filename='js/recs.js') }}" defer></script>
 {% endblock %}
