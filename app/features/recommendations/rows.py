@@ -46,7 +46,7 @@ def _liked_genres(profile: Dict[str, Any]) -> Set[str]:
 def short_reason(rec: Dict[str, Any], liked: Set[str], use_seeds: bool = True) -> str:
     """Kartın altındaki tek satırlık gerekçe (algoritmanın çıktısından)."""
     if rec.get("is_cold_start"):
-        return f"Herkesin sevdiği · ⭐ {_vote(rec)}"
+        return f"Herkesin sevdiği · {_vote(rec)}"
     seeds = [s.get("title") for s in (rec.get("seed_sources") or []) if s.get("title")]
     genres = [g for g in (rec.get("matched_genres") or []) if g in liked]
     keywords = rec.get("matched_keywords") or []
@@ -58,7 +58,7 @@ def short_reason(rec: Dict[str, Any], liked: Set[str], use_seeds: bool = True) -
         return f"{' + '.join(genres[:2])} · ortak tema: {keywords[0]}"
     if genres:
         return f"Sevdiğin türler: {', '.join(genres[:2])}"
-    return f"Yüksek puanlı · ⭐ {_vote(rec)}"
+    return f"Yüksek puanlı · {_vote(rec)}"
 
 
 def _card(rec: Dict[str, Any], liked: Set[str], reason: Optional[str] = None) -> Dict[str, Any]:
@@ -200,7 +200,7 @@ def build_recommendation_rows(
             "title": "Keşfet: alışkanlıklarının dışından",
             "subtitle": "Az izlediğin türlerden, beğeni toplamış yapımlar",
             "items": [
-                _card(r, liked, f"Farklı bir tür: {(extract_genre_names(r.get('genres')) or ['–'])[0]} · ⭐ {_vote(r)}")
+                _card(r, liked, f"Farklı bir tür: {(extract_genre_names(r.get('genres')) or ['–'])[0]} · {_vote(r)}")
                 for r in explore
             ],
         })

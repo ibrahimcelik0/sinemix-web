@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}6 Haneli Doğrulama Kodunu Gir - SineMix{% endblock %}
+{% block title %}6 Haneli Doğrulama Kodunu Gir - SinePusula{% endblock %}
 
 {% block body_class %}page-home page-auth{% endblock %}
 
@@ -18,7 +18,7 @@
              data-cooldown="{{ cooldown_seconds or 60 }}">
 
             <div class="auth-brand-header">
-                <span class="auth-logo-badge">🔑 6 Haneli Tek Kullanımlık Kod (OTP)</span>
+                <span class="auth-logo-badge">6 Haneli Tek Kullanımlık Kod (OTP)</span>
                 <h1 class="auth-title">Doğrulama Kodunu Gir</h1>
                 <p class="auth-subtitle">
                     <strong>{{ email }}</strong> adresine gönderilen 6 haneli tek kullanımlık doğrulama kodunu aşağıdaki kutucuklara girin.
@@ -38,7 +38,7 @@
                 <input type="hidden" id="otpCombinedCodeInput" name="otp_code" value="">
 
                 <div class="otp-target-email-pill">
-                    <span>✉️ Alıcı E-Posta:</span>
+                    <span>Alıcı E-Posta:</span>
                     <strong>{{ email }}</strong>
                     <a href="{{ url_for('auth.register', next=next_url) if mode == 'register' else url_for('auth.login', next=next_url, email=email) }}"
                        class="otp-change-email-btn">
@@ -58,9 +58,9 @@
                     </div>
 
                     <div class="otp-security-meta">
-                        <span id="otpExpiryHint">⏱️ 5 dakika geçerli • Tek kullanımlık</span>
+                        <span id="otpExpiryHint">5 dakika geçerli • Tek kullanımlık</span>
                         <span id="otpAttemptsBadge" class="otp-attempts-pill {{ 'danger' if (attempts_remaining or 3) < 3 else '' }}">
-                            🔒 Kalan hak: {{ attempts_remaining if attempts_remaining is defined else 3 }}
+                            Kalan hak: {{ attempts_remaining if attempts_remaining is defined else 3 }}
                         </span>
                     </div>
                 </div>
@@ -71,13 +71,13 @@
 
                 <div class="otp-resend-bar">
                     <button type="button" id="resendOtpBtn" class="otp-resend-btn" disabled>
-                        🔄 Tekrar Kod Gönder (<span id="otpCountdownSec">{{ cooldown_seconds or 60 }}</span>s)
+                        Tekrar Kod Gönder (<span id="otpCountdownSec">{{ cooldown_seconds or 60 }}</span>s)
                     </button>
                 </div>
             </form>
 
             <div class="auth-passwordless-footer">
-                <span>🛡️ %100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
+                <span>%100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
             </div>
         </div>
     </div>
@@ -181,10 +181,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!resendOtpBtn) return;
             if (remainingCooldown > 0) {
                 resendOtpBtn.disabled = true;
-                resendOtpBtn.innerHTML = `🔄 Tekrar Kod Gönder (<span id="otpCountdownSec">${remainingCooldown}</span>s)`;
+                resendOtpBtn.innerHTML = `Tekrar Kod Gönder (<span id="otpCountdownSec">${remainingCooldown}</span>s)`;
             } else {
                 resendOtpBtn.disabled = false;
-                resendOtpBtn.textContent = "🔄 Yeni Doğrulama Kodu Gönder";
+                resendOtpBtn.textContent = "Yeni Doğrulama Kodu Gönder";
                 clearInterval(countdownTimer);
             }
         }
@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
             hideAlert();
 
             resendOtpBtn.disabled = true;
-            resendOtpBtn.textContent = "⏳ Gönderiliyor...";
+            resendOtpBtn.textContent = "Gönderiliyor...";
 
             try {
                 const res = await fetch("/auth/request-otp", {
@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         startCooldownTimer(data.cooldown_remaining);
                     } else {
                         resendOtpBtn.disabled = false;
-                        resendOtpBtn.textContent = "🔄 Yeni Doğrulama Kodu Gönder";
+                        resendOtpBtn.textContent = "Yeni Doğrulama Kodu Gönder";
                     }
                     showAlert(data.message || "Yeni kod gönderilemedi.", "warning");
                     return;
@@ -231,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 showAlert("Yeni 6 haneli doğrulama kodunuz e-posta adresinize gönderildi.", "success");
                 if (otpAttemptsBadge) {
-                    otpAttemptsBadge.textContent = "🔒 Kalan hak: 3";
+                    otpAttemptsBadge.textContent = "Kalan hak: 3";
                     otpAttemptsBadge.classList.remove("danger");
                 }
                 clearOtpBoxes();
@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 startCooldownTimer(data.cooldown_seconds || 60);
             } catch (err) {
                 resendOtpBtn.disabled = false;
-                resendOtpBtn.textContent = "🔄 Yeni Doğrulama Kodu Gönder";
+                resendOtpBtn.textContent = "Yeni Doğrulama Kodu Gönder";
                 showAlert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.", "error");
             }
         });
@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let guestWatchlist = [];
         try {
-            const rawGuest = sessionStorage.getItem("sinemix_guest_watchlist");
+            const rawGuest = sessionStorage.getItem("sinepusula_guest_watchlist");
             if (rawGuest) {
                 const parsed = JSON.parse(rawGuest);
                 if (Array.isArray(parsed)) guestWatchlist = parsed;
@@ -268,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (verifySubmitBtn) {
             verifySubmitBtn.disabled = true;
-            verifySubmitBtn.textContent = "⏳ Doğrulanıyor...";
+            verifySubmitBtn.textContent = "Doğrulanıyor...";
         }
 
         try {
@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!res.ok || !data.ok) {
                 if (typeof data.attempts_remaining === "number" && otpAttemptsBadge) {
-                    otpAttemptsBadge.textContent = `🔒 Kalan hak: ${data.attempts_remaining}`;
+                    otpAttemptsBadge.textContent = `Kalan hak: ${data.attempts_remaining}`;
                     otpAttemptsBadge.classList.add("danger");
                 }
 
@@ -305,7 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             try {
-                sessionStorage.removeItem("sinemix_guest_watchlist");
+                sessionStorage.removeItem("sinepusula_guest_watchlist");
             } catch (_) {}
 
             showAlert(data.message || "Doğrulama başarılı! Yönlendiriliyorsunuz...", "success");

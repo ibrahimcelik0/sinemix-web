@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SineMix{% endblock %}
+{% block title %}SinePusula{% endblock %}
 
 {% block body_class %}page-home{% endblock %}
 
@@ -22,7 +22,7 @@
                         <img src="{{ film.resim }}" alt="{{ film.isim }}" loading="lazy">
                     </div>
                     <div class="detaylar">
-                        <span class="puan">⭐ {{ film.puan }}</span>
+                        <span class="puan">{{ film.puan }}</span>
                         <h3>{{ film.isim }}</h3>
                         <p>{{ film.konu }}</p>
                     </div>
@@ -32,7 +32,6 @@
     </div>
 
     <div id="emptyFilterState" class="empty-filter-state" hidden>
-        <div class="empty-icon">🎬</div>
         <h3>Eşleşen Film Bulunamadı</h3>
         <p>Aradığınız başlığa uygun bir film bulunamadı.</p>
         <button type="button" id="emptyResetBtn" class="empty-reset-btn">Tüm Filmleri Göster</button>

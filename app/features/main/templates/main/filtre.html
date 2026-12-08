@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Gelişmiş Katalog Filtresi - SineMix{% endblock %}
+{% block title %}Gelişmiş Katalog Filtresi - SinePusula{% endblock %}
 
 {% block body_class %}page-home page-filter{% endblock %}
 
@@ -20,9 +20,9 @@
 
         <!-- 1. İçerik Tipi Sekmeleri (Tümü / Film / Dizi) -->
         <div class="content-type-tabs" id="contentTypeTabs">
-            <button type="button" class="type-tab active" data-tip="ALL">🌐 Tümü (Film & Dizi)</button>
-            <button type="button" class="type-tab" data-tip="Film">🎬 Filmler</button>
-            <button type="button" class="type-tab" data-tip="Dizi">📺 Diziler</button>
+            <button type="button" class="type-tab active" data-tip="ALL">Tümü (Film & Dizi)</button>
+            <button type="button" class="type-tab" data-tip="Film">Filmler</button>
+            <button type="button" class="type-tab" data-tip="Dizi">Diziler</button>
         </div>
 
         <!-- 2. Metin Tabanlı Filtreler (İsim, Yönetmen, Oyuncu, Yıl Aralığı, Sıralama) -->
@@ -83,17 +83,17 @@
                 <span class="filter-label">Minimum IMDb Puanı: <strong id="minRatingValueLabel" class="gold-text">Tümü</strong></span>
                 <div class="rating-pills" id="ratingFilterGroup">
                     <button type="button" class="rating-pill active" data-min-rating="0">Tümü</button>
-                    <button type="button" class="rating-pill" data-min-rating="7.0">⭐ 7.0+</button>
-                    <button type="button" class="rating-pill" data-min-rating="8.0">⭐ 8.0+</button>
-                    <button type="button" class="rating-pill" data-min-rating="8.5">⭐ 8.5+</button>
-                    <button type="button" class="rating-pill" data-min-rating="9.0">⭐ 9.0+</button>
+                    <button type="button" class="rating-pill" data-min-rating="7.0">7.0+</button>
+                    <button type="button" class="rating-pill" data-min-rating="8.0">8.0+</button>
+                    <button type="button" class="rating-pill" data-min-rating="8.5">8.5+</button>
+                    <button type="button" class="rating-pill" data-min-rating="9.0">9.0+</button>
                 </div>
             </div>
 
             <div class="filter-status-box">
                 <span id="filterResultCount" class="result-badge">{{ filmler|length }} içerik bulundu</span>
                 <button type="button" id="resetFiltersBtn" class="reset-filters-btn" hidden>Sıfırla</button>
-                <button type="button" id="applyFiltersBtn" class="apply-filters-btn">🔍 Filtreli Ara</button>
+                <button type="button" id="applyFiltersBtn" class="apply-filters-btn">Filtreli Ara</button>
             </div>
         </div>
     </section>
@@ -119,11 +119,11 @@
                     </div>
                     <div class="detaylar">
                         <div class="kart-ust-bilgi">
-                            <span class="puan">⭐ {{ film.puan }}</span>
+                            <span class="puan">{{ film.puan }}</span>
                             <span class="tur-etiketi">{{ film.tur }}</span>
                         </div>
                         <h3>{{ film.isim }}</h3>
-                        <span class="yonetmen-bilgisi">🎬 {{ film.yonetmen }}</span>
+                        <span class="yonetmen-bilgisi">{{ film.yonetmen }}</span>
                         <p>{{ film.konu }}</p>
                     </div>
                 </div>
@@ -135,7 +135,6 @@
     <div id="catalogPagination" class="catalog-pagination" hidden></div>
 
     <div id="emptyFilterState" class="empty-filter-state" hidden>
-        <div class="empty-icon">🎬</div>
         <h3>Aradığınız Kriterlere Uygun İçerik Bulunamadı</h3>
         <p>Seçtiğiniz isim, tür, yıl aralığı, yönetmen veya oyuncu filtrelerini genişleterek tekrar deneyebilirsiniz.</p>
         <button type="button" id="emptyResetBtn" class="empty-reset-btn">Tüm Filtreleri Temizle</button>

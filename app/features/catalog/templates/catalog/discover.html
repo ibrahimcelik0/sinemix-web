@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SineMix - Keşfet{% endblock %}
+{% block title %}SinePusula - Keşfet{% endblock %}
 
 {% block body_class %}page-home{% endblock %}
 
@@ -38,7 +38,7 @@
                         class="btn-request-content search-no-result-request-btn open-request-modal-btn"
                         title="Aradığın yapımı kataloğa eklememiz için talep et"
                         hidden>
-                    🎬 Film / Dizi Talep Et
+                    Film / Dizi Talep Et
                 </button>
             </div>
 
@@ -108,7 +108,7 @@
         <!-- Canlı Kişisel Öneriler Bölümü -->
         <section id="liveGuestRecommendationsSection" class="live-recommendations-panel" hidden>
             <div class="live-recs-header">
-                <h2 class="detail-section-title u-m-0">✨ Sana Özel Öneriler</h2>
+                <h2 class="detail-section-title u-m-0">Sana Özel Öneriler</h2>
                 <div id="liveProfileChips" class="taste-chips"></div>
             </div>
             <div class="catalog-grid view-grid" id="liveRecommendationsGrid"></div>
@@ -144,7 +144,7 @@
                     <!-- Kart / Çubuk İçerik Gövdesi -->
                     <div class="media-card-body">
                         <div class="media-meta-row">
-                            <span class="tmdb-score">⭐ {{ item.vote_average }}</span>
+                            <span class="tmdb-score">{{ item.vote_average }}</span>
                             <span class="card-year-inline">{{ item.release_year }}</span>
                             <div class="genre-tags">
                                 {% for g in item.genres[:2] %}
@@ -169,11 +169,10 @@
         <nav id="numberedPaginationBar" class="numbered-pagination-bar" aria-label="Sayfalama"></nav>
 
         <div id="discoverEmptyState" class="empty-filter-state" hidden>
-            <div class="empty-icon">🎬</div>
             <h3>Aradığınız Yapım Katalogda Bulunamadı</h3>
             <p>Arama kutusundaki veya aşağıdaki butona tıklayarak bu yapımı hemen talep edebilirsiniz.</p>
             <button type="button" class="btn-gold-action open-request-modal-btn">
-                🎬 Film / Dizi Talep Et
+                Film / Dizi Talep Et
             </button>
         </div>
     </div>
@@ -197,17 +196,17 @@
 
             <div class="glass-modal-body">
                 <div class="modal-reason-section" id="whyModalSourcesSection">
-                    <h4 class="modal-section-heading">🎬 Referans Alınan Yüksek Puanlı Yapımların</h4>
+                    <h4 class="modal-section-heading">Referans Alınan Yüksek Puanlı Yapımların</h4>
                     <div id="whyModalSourcesList" class="modal-pill-list"></div>
                 </div>
 
                 <div class="modal-reason-section" id="whyModalGenresSection">
-                    <h4 class="modal-section-heading">🎭 İlgi Profilinle Eşleşen Türler</h4>
+                    <h4 class="modal-section-heading">İlgi Profilinle Eşleşen Türler</h4>
                     <div id="whyModalGenresList" class="modal-pill-list"></div>
                 </div>
 
                 <div class="modal-reason-section" id="whyModalKeywordsSection">
-                    <h4 class="modal-section-heading">🔑 Ortak Anahtar Kelimeler & Temalar</h4>
+                    <h4 class="modal-section-heading">Ortak Anahtar Kelimeler & Temalar</h4>
                     <div id="whyModalKeywordsList" class="modal-pill-list"></div>
                 </div>
             </div>

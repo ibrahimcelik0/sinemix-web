@@ -3,9 +3,9 @@
 document.addEventListener("DOMContentLoaded", () => {
     const input = document.getElementById("discoverSearchInput");
     const panel = document.getElementById("searchSuggest");
-    if (!input || !panel || !window.SineMixUI) return;
+    if (!input || !panel || !window.SinePusulaUI) return;
 
-    const UI = window.SineMixUI;
+    const UI = window.SinePusulaUI;
     const isAuthenticated = document.getElementById("mainNavbar")?.dataset.authenticated === "true";
     const MAX_RESULTS = 6;
     let lastQuery = "";

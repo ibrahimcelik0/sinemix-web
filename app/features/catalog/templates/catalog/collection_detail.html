@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SineMix - {{ collection.title }} İzleme Rehberi{% endblock %}
+{% block title %}SinePusula - {{ collection.title }} İzleme Rehberi{% endblock %}
 
 {% block body_class %}page-home{% endblock %}
 
@@ -369,9 +369,9 @@
             <div class="collection-title-block">
                 <span class="collection-type-pill">
                     {% if collection.is_sequential %}
-                        🧭 Kronolojik Sinema Evreni Rehberi
+                        Kronolojik Sinema Evreni Rehberi
                     {% else %}
-                        ✨ Stüdyo & Animasyon Koleksiyonu
+                        Stüdyo & Animasyon Koleksiyonu
                     {% endif %}
                 </span>
                 <h1 class="collection-hero-title">{{ collection.icon }} {{ collection.title }}</h1>
@@ -397,11 +397,11 @@
         <!-- Editoryal Rehber Kutuları -->
         <div class="collection-editorial-grid">
             <div class="editorial-glass-box">
-                <h3 class="editorial-box-title gold">💡 Neden Bu Evreni Seçmelisin?</h3>
+                <h3 class="editorial-box-title gold">Neden Bu Evreni Seçmelisin?</h3>
                 <p class="editorial-box-text">{{ collection.why_watch }}</p>
             </div>
             <div class="editorial-glass-box">
-                <h3 class="editorial-box-title blue">🧭 Neden Sırayla İzlemelisin / İzleme Rehberi</h3>
+                <h3 class="editorial-box-title blue">Neden Sırayla İzlemelisin / İzleme Rehberi</h3>
                 <p class="editorial-box-text">{{ collection.watch_order_note }}</p>
             </div>
         </div>
@@ -424,7 +424,7 @@
                         </h4>
                         <div class="up-next-meta" id="upNextMetaText">
                             {% if ns.up_next %}
-                                {{ ns.up_next.release_year }} • ⭐ {{ ns.up_next.vote_average }} TMDB • {{ 'Dizi' if ns.up_next.media_type == 'tv' else 'Film' }}
+                                {{ ns.up_next.release_year }} • {{ ns.up_next.vote_average }} TMDB • {{ 'Dizi' if ns.up_next.media_type == 'tv' else 'Film' }}
                             {% endif %}
                         </div>
                     </div>
@@ -441,7 +441,7 @@
             <div class="up-next-spotlight-bar" id="allCompletedBanner" {{ 'hidden' if ns.up_next or collection.count == 0 else '' }}>
                 <div class="up-next-left">
                     <div>
-                        <span class="up-next-kicker">🏆 Evren Tamamlandı!</span>
+                        <span class="up-next-kicker">Evren Tamamlandı!</span>
                         <h4 class="up-next-title-line">Bu evrendeki tüm yapımları izledin.</h4>
                     </div>
                 </div>
@@ -465,11 +465,11 @@
                 <span class="col-filter-count" data-col-count="watched">{{ watched_in_col }}</span>
             </button>
             <button type="button" class="col-filter-btn" data-col-filter="movie">
-                <span>🎬 Filmler</span>
+                <span>Filmler</span>
                 <span class="col-filter-count" data-col-count="movie">{{ collection.items | selectattr('media_type', 'equalto', 'movie') | list | length }}</span>
             </button>
             <button type="button" class="col-filter-btn" data-col-filter="tv">
-                <span>📺 Diziler</span>
+                <span>Diziler</span>
                 <span class="col-filter-count" data-col-count="tv">{{ collection.items | selectattr('media_type', 'equalto', 'tv') | list | length }}</span>
             </button>
         </div>
@@ -522,7 +522,7 @@
 
                 <div class="media-card-body">
                     <div class="media-meta-row">
-                        <span class="tmdb-score">⭐ {{ item.vote_average }}</span>
+                        <span class="tmdb-score">{{ item.vote_average }}</span>
                         <span class="card-year-inline">{{ item.release_year }}</span>
                         <div class="genre-tags">
                             {% for g in item.genres[:2] %}
@@ -551,7 +551,7 @@
                                 {% if item.in_watchlist and item.user_rating %}
                                     ✓ İzlendi ({{ item.user_rating }}/10)
                                 {% else %}
-                                    🎬 İzledim
+                                    İzledim
                                 {% endif %}
                             </button>
                         </div>
@@ -572,7 +572,6 @@
     </div>
 
     <div id="collectionFilterEmptyState" class="empty-filter-state" hidden>
-        <div class="empty-icon">🎬</div>
         <h3>Bu filtrede yapım bulunamadı</h3>
         <p>Diğer sekmelere geçiş yaparak evrendeki diğer yapımları görüntüleyebilirsin.</p>
     </div>
@@ -669,7 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (thumbEl) thumbEl.src = poster;
                 if (titleEl) titleEl.textContent = `#${seqIdx} • ${title}`;
-                if (metaEl) metaEl.textContent = `${year} • ⭐ ${vote} TMDB • ${mType === "tv" ? "Dizi" : "Film"}`;
+                if (metaEl) metaEl.textContent = `${year} • ${vote} TMDB • ${mType === "tv" ? "Dizi" : "Film"}`;
                 if (linkEl) linkEl.href = `/detail/${mType}/${tmdbId}`;
             } else if (total > 0) {
                 if (spotlightBar) spotlightBar.hidden = true;

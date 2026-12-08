@@ -1,8 +1,8 @@
 // Onboarding (cold start): tek tıkla "izledim" seçimi, ilerleme sayacı ve isteğe bağlı tür tercihi
 document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("onboardingRoot");
-    if (!root || !window.SineMixUI) return;
-    const UI = window.SineMixUI;
+    if (!root || !window.SinePusulaUI) return;
+    const UI = window.SinePusulaUI;
 
     const target = Number(root.dataset.target || 5);
     let count = Number(root.dataset.initialCount || 0);

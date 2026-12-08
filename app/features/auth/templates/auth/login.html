@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Oturum Aç (Şifresiz OTP) - SineMix{% endblock %}
+{% block title %}Oturum Aç (Şifresiz OTP) - SinePusula{% endblock %}
 
 {% block body_class %}page-home page-auth{% endblock %}
 
@@ -15,7 +15,7 @@
              data-next-url="{{ next_url or '' }}">
 
             <div class="auth-brand-header">
-                <span class="auth-logo-badge">🔐 %100 Şifresiz Giriş</span>
+                <span class="auth-logo-badge">%100 Şifresiz Giriş</span>
                 <h1 class="auth-title">Oturum Aç</h1>
                 <p class="auth-subtitle">
                     Şifre hatırlamana gerek yok. Kayıtlı e-posta adresini gir; sana göndereceğimiz <strong>6 haneli tek kullanımlık doğrulama kodu</strong> ile hesabına güvenle giriş yap.
@@ -44,17 +44,17 @@
                 </div>
 
                 <button type="submit" id="loginRequestOtpBtn" class="auth-submit-btn">
-                    📨 6 Haneli Giriş Kodu Gönder
+                    6 Haneli Giriş Kodu Gönder
                 </button>
             </form>
 
             <p class="auth-switch-text">
-                Henüz SineMix hesabın yok mu?
+                Henüz SinePusula hesabın yok mu?
                 <a href="{{ url_for('auth.register', next=next_url) if next_url else url_for('auth.register') }}">Hemen Kayıt Ol</a>
             </p>
 
             <div class="auth-passwordless-footer">
-                <span>🛡️ %100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
+                <span>%100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
             </div>
         </div>
     </div>
@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = "⏳ Kod Gönderiliyor...";
+            submitBtn.textContent = "Kod Gönderiliyor...";
         }
 
         try {
@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = "📨 6 Haneli Giriş Kodu Gönder";
+                submitBtn.textContent = "6 Haneli Giriş Kodu Gönder";
             }
         }
     });

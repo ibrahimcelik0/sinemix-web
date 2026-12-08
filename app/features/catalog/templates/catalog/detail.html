@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ item.title }} ({{ item.release_year }}) - SineMix Detay{% endblock %}
+{% block title %}{{ item.title }} ({{ item.release_year }}) - SinePusula Detay{% endblock %}
 
 {% block body_class %}page-home page-detail{% endblock %}
 
@@ -56,9 +56,9 @@
     body.page-detail .cinema-top-header {
         position: fixed !important;
         top: 0 !important;
-        left: 16.0vw !important;
-        right: 16.0vw !important;
-        height: max(50px, 6.4vh) !important;
+        left: 15.2vw !important;
+        right: 15.2vw !important;
+        height: max(54px, 6.6vh) !important;
         width: auto !important;
         z-index: 120 !important;
         display: flex !important;
@@ -70,12 +70,23 @@
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 0 8px !important;
+        padding: 0 12px !important;
         height: 100% !important;
         border: none !important;
         border-bottom: none !important;
         background: transparent !important;
-        gap: 12px !important;
+        justify-content: flex-start !important;
+        gap: 24px !important;
+    }
+
+    body.page-detail .navbar-left-cluster {
+        display: flex !important;
+        align-items: center !important;
+        gap: 28px !important;
+    }
+
+    body.page-detail .navbar-right-cluster {
+        margin-left: auto !important;
     }
 
     body.page-detail .navbar .logo {
@@ -269,6 +280,14 @@
         max-width: 100% !important;
         padding: 24px 32px 44px !important;
         box-sizing: border-box !important;
+        transform-origin: center top !important;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+    }
+
+    body.page-detail.is-comments-open .detail-page-wrapper,
+    body.page-detail.is-trailer-open .detail-page-wrapper {
+        transform: scale(0.985) !important;
+        opacity: 0.72 !important;
     }
 
     /* Eski koyu backdrop katmanını gizle — gerçek beyazperde görünsün */
@@ -301,8 +320,8 @@
         margin-bottom: 18px !important;
     }
 
-    /* Sağ Üstte "SineMix Puanım" Göstergesi */
-    body.page-detail .detail-sinemix-score-badge {
+    /* Sağ Üstte "SinePusula Puanım" Göstergesi */
+    body.page-detail .detail-sinepusula-score-badge {
         display: inline-flex !important;
         align-items: center !important;
         gap: 10px !important;
@@ -317,16 +336,16 @@
         transition: background-color 0.14s ease, border-color 0.14s ease !important;
     }
 
-    body.page-detail .detail-sinemix-score-badge:hover {
+    body.page-detail .detail-sinepusula-score-badge:hover {
         background: var(--curtain-anthracite) !important;
         border-color: var(--curtain-light) !important;
     }
 
-    body.page-detail .detail-sinemix-score-badge[hidden] {
+    body.page-detail .detail-sinepusula-score-badge[hidden] {
         display: none !important;
     }
 
-    body.page-detail .sinemix-score-label {
+    body.page-detail .sinepusula-score-label {
         font-size: 0.74rem !important;
         font-weight: 600 !important;
         letter-spacing: 0.04em !important;
@@ -334,19 +353,19 @@
         color: var(--curtain-cream-muted) !important;
     }
 
-    body.page-detail .sinemix-score-divider {
+    body.page-detail .sinepusula-score-divider {
         width: 1px !important;
         height: 14px !important;
         background: var(--curtain-mid) !important;
     }
 
-    body.page-detail .sinemix-score-value {
+    body.page-detail .sinepusula-score-value {
         font-size: 0.9rem !important;
         font-weight: 700 !important;
         color: var(--curtain-cream) !important;
     }
 
-    body.page-detail .sinemix-score-value small {
+    body.page-detail .sinepusula-score-value small {
         font-size: 0.76rem !important;
         font-weight: 500 !important;
         color: var(--curtain-cream-muted) !important;
@@ -548,6 +567,11 @@
         width: 15px !important;
         height: 15px !important;
         flex-shrink: 0 !important;
+    }
+
+    body.page-detail .detail-action-btn svg[hidden],
+    body.page-detail #detailSaveWatchlistBtn:not(.is-watched-confirmed) #detailWatchBtnIconCheck {
+        display: none !important;
     }
 
     /* 1. Birincil Buton: İzledim */
@@ -860,8 +884,195 @@
         color: var(--curtain-cream-muted) !important;
     }
 
-    /* Detay Sayfası Fragman, Tarih & Talep Modalları — Sıfır Sarı, Tam Perde Paleti */
-    body.page-detail .trailer-modal-dialog,
+    /* Detay Sayfası Fragman Overlay'i — Yorumlar ile Birebir Transparan Karartma & Perde Paleti */
+    body.page-detail #trailerModal.glass-modal-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9500 !important;
+        padding: 24px !important;
+        background: rgba(10, 11, 8, 0) !important;
+        backdrop-filter: blur(0px) !important;
+        -webkit-backdrop-filter: blur(0px) !important;
+        opacity: 0 !important;
+        animation: none !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition:
+            opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            backdrop-filter 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    body.page-detail #trailerModal.glass-modal-backdrop.is-open {
+        opacity: 1 !important;
+        background: rgba(10, 11, 8, 0.78) !important;
+        backdrop-filter: blur(5px) !important;
+        -webkit-backdrop-filter: blur(5px) !important;
+    }
+
+    body.page-detail #trailerModal.glass-modal-backdrop[hidden] {
+        display: none !important;
+    }
+
+    body.page-detail .trailer-modal-dialog {
+        width: 100% !important;
+        max-width: 920px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #171812 !important;
+        border: 1px solid var(--curtain-mid) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78) !important;
+        color: var(--curtain-cream) !important;
+        opacity: 0 !important;
+        transform: translateY(24px) scale(0.975) !important;
+        transition:
+            opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    body.page-detail #trailerModal.is-open .trailer-modal-dialog {
+        opacity: 1 !important;
+        transform: translateY(0) scale(1) !important;
+    }
+
+    body.page-detail #trailerModal.is-closing .trailer-modal-dialog {
+        opacity: 0 !important;
+        transform: translateY(18px) scale(0.98) !important;
+        transition:
+            opacity 0.2s ease,
+            transform 0.22s cubic-bezier(0.4, 0, 1, 1) !important;
+    }
+
+    body.page-detail .trailer-modal-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+        padding: 15px 20px !important;
+        margin: 0 !important;
+        background: var(--curtain-anthracite) !important;
+        border-bottom: 1px solid var(--curtain-mid) !important;
+    }
+
+    body.page-detail .trailer-modal-title-group {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        min-width: 0 !important;
+    }
+
+    body.page-detail .trailer-modal-kicker {
+        font-size: 0.68rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.11em !important;
+        text-transform: uppercase !important;
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    body.page-detail .trailer-modal-title {
+        margin: 0 !important;
+        font-size: 1.02rem !important;
+        font-weight: 700 !important;
+        color: var(--curtain-cream) !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    body.page-detail #closeTrailerModalBtn.trailer-modal-close {
+        position: static !important;
+        flex-shrink: 0 !important;
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 6px !important;
+        background: var(--curtain-gray) !important;
+        border: 1px solid var(--curtain-light) !important;
+        color: var(--curtain-cream) !important;
+        font-size: 1.45rem !important;
+        font-weight: 500 !important;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transform: none !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+    }
+
+    body.page-detail #closeTrailerModalBtn.trailer-modal-close:hover {
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-cream) !important;
+        color: #ffffff !important;
+        transform: none !important;
+    }
+
+    body.page-detail .trailer-video-responsive {
+        position: relative !important;
+        width: 100% !important;
+        aspect-ratio: 16 / 9 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        background: #0b0c09 !important;
+        overflow: hidden !important;
+    }
+
+    body.page-detail .trailer-video-responsive iframe {
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+        border: none !important;
+    }
+
+    body.page-detail .trailer-fallback-box {
+        padding: 46px 28px !important;
+        text-align: center !important;
+        background: #171812 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 12px !important;
+    }
+
+    body.page-detail .trailer-fallback-box h4 {
+        margin: 0 !important;
+        font-size: 1.12rem !important;
+        font-weight: 700 !important;
+        color: var(--curtain-cream) !important;
+    }
+
+    body.page-detail .trailer-fallback-box p {
+        margin: 0 0 8px !important;
+        max-width: 460px !important;
+        font-size: 0.88rem !important;
+        line-height: 1.55 !important;
+        color: var(--curtain-cream-muted) !important;
+    }
+
+    body.page-detail .trailer-fallback-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        height: 40px !important;
+        padding: 0 20px !important;
+        border-radius: 5px !important;
+        background: var(--curtain-cream) !important;
+        border: 1px solid var(--curtain-cream) !important;
+        color: var(--curtain-shadow) !important;
+        font-size: 0.86rem !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+        transition: background-color 0.14s ease !important;
+    }
+
+    body.page-detail .trailer-fallback-btn:hover {
+        background: #ffffff !important;
+        border-color: #ffffff !important;
+    }
+
+    /* Detay Sayfası Tarih & Talep Modalları — Sıfır Sarı, Tam Perde Paleti */
     body.page-detail .watch-date-modal-dialog,
     body.page-detail .request-modal-dialog {
         background: rgba(23, 24, 18, 0.97) !important;
@@ -886,6 +1097,107 @@
         background: var(--curtain-shadow) !important;
         color: var(--curtain-cream) !important;
         border: 1px solid var(--curtain-light) !important;
+    }
+
+    /* Transparan Karartılmış Yorumlar Overlay Katmanı — Bilet Uzatma & Salon Kararması */
+    body.page-detail .comments-overlay-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9500 !important;
+        background: rgba(10, 11, 8, 0) !important;
+        backdrop-filter: blur(0px) !important;
+        -webkit-backdrop-filter: blur(0px) !important;
+        opacity: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition:
+            opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            backdrop-filter 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    body.page-detail .comments-overlay-backdrop.is-open {
+        opacity: 1 !important;
+        background: rgba(10, 11, 8, 0.78) !important;
+        backdrop-filter: blur(5px) !important;
+        -webkit-backdrop-filter: blur(5px) !important;
+    }
+
+    body.page-detail .comments-overlay-backdrop[hidden] {
+        display: none !important;
+    }
+
+    body.page-detail .comments-overlay-close {
+        position: fixed !important;
+        top: 18px !important;
+        right: 24px !important;
+        z-index: 9520 !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 5px !important;
+        background: rgba(33, 34, 28, 0.88) !important;
+        border: 1px solid var(--curtain-mid) !important;
+        color: var(--curtain-cream) !important;
+        font-size: 1.5rem !important;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        opacity: 0 !important;
+        transform: scale(0.9) !important;
+        transition:
+            opacity 0.22s ease 0.08s,
+            transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+            background-color 0.14s ease,
+            border-color 0.14s ease !important;
+    }
+
+    body.page-detail .comments-overlay-backdrop.is-open .comments-overlay-close {
+        opacity: 1 !important;
+        transform: scale(1) !important;
+    }
+
+    body.page-detail .comments-overlay-close:hover {
+        background: var(--curtain-shadow) !important;
+        border-color: var(--curtain-cream) !important;
+        color: #ffffff !important;
+    }
+
+    body.page-detail .comments-overlay-iframe {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        background: transparent !important;
+        opacity: 0 !important;
+        transform: translateY(28px) rotate(-1deg) scale(0.985) !important;
+        transition:
+            opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        will-change: transform, opacity;
+    }
+
+    body.page-detail .comments-overlay-backdrop.is-open .comments-overlay-iframe {
+        opacity: 1 !important;
+        transform: translateY(0) rotate(0deg) scale(1) !important;
+    }
+
+    body.page-detail .comments-overlay-backdrop.is-closing .comments-overlay-iframe {
+        opacity: 0 !important;
+        transform: translateY(22px) rotate(0.6deg) scale(0.985) !important;
+        transition:
+            opacity 0.22s ease,
+            transform 0.24s cubic-bezier(0.4, 0, 1, 1) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.page-detail .detail-page-wrapper,
+        body.page-detail .comments-overlay-backdrop,
+        body.page-detail .comments-overlay-close,
+        body.page-detail .comments-overlay-iframe {
+            transition: none !important;
+        }
     }
 
     /* Responsive Uyum */
@@ -980,13 +1292,13 @@
                     <a href="{{ url_for('catalog.discover') }}" class="back-home-pill">← Keşfet'e Dön</a>
 
                     <button type="button"
-                            id="detailSinemixScoreBadge"
-                            class="detail-sinemix-score-badge"
+                            id="detailSinepusulaScoreBadge"
+                            class="detail-sinepusula-score-badge"
                             title="Puanını düzenlemek için tıkla"
                             {{ '' if (item.in_watchlist and item.user_rating) else 'hidden' }}>
-                        <span class="sinemix-score-label">SineMix Puanım</span>
-                        <span class="sinemix-score-divider" aria-hidden="true"></span>
-                        <span class="sinemix-score-value"><strong id="detailUserRatingVal">{{ star_rating_clean }}</strong><small> / 5</small></span>
+                        <span class="sinepusula-score-label">SinePusula Puanım</span>
+                        <span class="sinepusula-score-divider" aria-hidden="true"></span>
+                        <span class="sinepusula-score-value"><strong id="detailUserRatingVal">{{ star_rating_clean }}</strong><small> / 5</small></span>
                     </button>
                 </div>
 
@@ -1041,10 +1353,6 @@
                                     <svg id="detailWatchBtnIconCheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ '' if item.in_watchlist else 'hidden' }}>
                                         <polyline points="20 6 9 17 4 12"></polyline>
                                     </svg>
-                                    <svg id="detailWatchBtnIconPlus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ 'hidden' if item.in_watchlist else '' }}>
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
                                     <span id="detailWatchBtnLabel">{{ 'İzledim' if item.in_watchlist else 'Listeye Ekle' }}</span>
                                 </button>
 
@@ -1055,11 +1363,14 @@
                                     <span>Fragmanı İzle</span>
                                 </button>
 
-                                <a href="{{ url_for('movies.yorum_yap', film_ismi=item.title) }}" class="detail-action-btn detail-action-btn--secondary">
+                                <a href="{{ url_for('movies.yorum_yap', film_ismi=item.title) }}"
+                                   id="openCommentsOverlayBtn"
+                                   data-comments-url="{{ url_for('movies.yorum_yap', film_ismi=item.title, embed='1') }}"
+                                   class="detail-action-btn detail-action-btn--secondary">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                                     </svg>
-                                    <span>Yorum Yap</span>
+                                    <span>Yorumlar</span>
                                 </a>
                             </div>
 
@@ -1278,12 +1589,15 @@
         </div>
     </div>
 
-    <!-- Resmi Fragman Glassmorphism Modal (Tüm Sayfalarda Sabit Standart) -->
+    <!-- Resmi Fragman Transparan Overlay Modalı -->
     <div id="trailerModal" class="glass-modal-backdrop" role="dialog" aria-modal="true" aria-label="Resmi Fragman" hidden>
         <div class="glass-modal-dialog trailer-modal-dialog">
             <div class="trailer-modal-header">
-                <h3 class="trailer-modal-title">{{ item.title }} ({{ item.release_year }}) — Resmi Fragman</h3>
-                <button type="button" id="closeTrailerModalBtn" class="glass-modal-close" aria-label="Fragmanı Kapat">×</button>
+                <div class="trailer-modal-title-group">
+                    <span class="trailer-modal-kicker">Resmi Fragman</span>
+                    <h3 class="trailer-modal-title">{{ item.title }} ({{ item.release_year }})</h3>
+                </div>
+                <button type="button" id="closeTrailerModalBtn" class="trailer-modal-close" aria-label="Fragmanı Kapat">×</button>
             </div>
             {% if item.trailer_key %}
                 <div class="trailer-video-responsive">
@@ -1296,29 +1610,99 @@
                 </div>
             {% else %}
                 <div class="trailer-fallback-box">
-                    <h4>{{ item.title }} ({{ item.release_year }}) Resmi Fragmanı</h4>
-                    <p>Bu yapımın fragmanını YouTube üzerinden yüksek kalitede izleyebilirsiniz.</p>
+                    <h4>{{ item.title }} ({{ item.release_year }})</h4>
+                    <p>Bu yapımın fragmanını YouTube üzerinden yüksek kalitede izleyebilirsin.</p>
                     <a href="https://www.youtube.com/results?search_query={{ (item.title ~ ' ' ~ item.release_year ~ ' Official Trailer') | urlencode }}"
                        target="_blank"
                        rel="noopener noreferrer"
-                       class="btn-trailer-play">
+                       class="trailer-fallback-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
                         <span>YouTube'da Fragmanı Aç</span>
                     </a>
                 </div>
             {% endif %}
         </div>
     </div>
+
+    <!-- Transparan Karartılmış Yorumlar Overlay Ekranı (Sinema Bileti) -->
+    <div id="commentsOverlayModal" class="comments-overlay-backdrop" role="dialog" aria-modal="true" aria-label="{{ item.title }} Yorumlar" hidden>
+        <button type="button" id="closeCommentsOverlayBtn" class="comments-overlay-close" aria-label="Yorumları Kapat">×</button>
+        <iframe id="commentsOverlayIframe"
+                class="comments-overlay-iframe"
+                src=""
+                title="{{ item.title }} Yorumlar"
+                allowtransparency="true"></iframe>
+    </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+    const openCommentsBtn = document.getElementById("openCommentsOverlayBtn");
+    const commentsModal = document.getElementById("commentsOverlayModal");
+    const closeCommentsBtn = document.getElementById("closeCommentsOverlayBtn");
+    const commentsIframe = document.getElementById("commentsOverlayIframe");
+
+    let closeCommentsTimer = null;
+
+    function openCommentsOverlay(e) {
+        if (!commentsModal || !commentsIframe || !openCommentsBtn) return;
+        e.preventDefault();
+        clearTimeout(closeCommentsTimer);
+        const url = openCommentsBtn.dataset.commentsUrl || openCommentsBtn.getAttribute("href") || "";
+        if (url) {
+            commentsIframe.src = url;
+        }
+        commentsModal.classList.remove("is-closing");
+        commentsModal.hidden = false;
+        // İlk karede başlangıç transform/opacity uygulansın, sonraki karede geçiş başlasın
+        void commentsModal.offsetWidth;
+        requestAnimationFrame(() => {
+            document.body.classList.add("is-comments-open");
+            commentsModal.classList.add("is-open");
+        });
+    }
+
+    function closeCommentsOverlay() {
+        if (!commentsModal || commentsModal.hidden) return;
+        clearTimeout(closeCommentsTimer);
+        document.body.classList.remove("is-comments-open");
+        commentsModal.classList.remove("is-open");
+        commentsModal.classList.add("is-closing");
+
+        closeCommentsTimer = setTimeout(() => {
+            commentsModal.hidden = true;
+            commentsModal.classList.remove("is-closing");
+            if (commentsIframe) commentsIframe.src = "";
+        }, 260);
+    }
+
+    if (openCommentsBtn) openCommentsBtn.addEventListener("click", openCommentsOverlay);
+    if (closeCommentsBtn) closeCommentsBtn.addEventListener("click", closeCommentsOverlay);
+    if (commentsModal) {
+        commentsModal.addEventListener("click", (e) => {
+            if (e.target === commentsModal) closeCommentsOverlay();
+        });
+    }
+    window.addEventListener("message", (event) => {
+        if (event.data === "sinepusula-close-comments") {
+            closeCommentsOverlay();
+        }
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && commentsModal && !commentsModal.hidden) {
+            closeCommentsOverlay();
+        }
+    });
+
     const tvSection = document.getElementById("tvSeasonsSection");
     if (!tvSection) return;
 
     const tmdbId = tvSection.dataset.tmdbId || "0";
     const userKey = (tvSection.dataset.userKey || "").trim();
-    const storageKey = userKey ? `sinemix_tv_eps_${userKey}_${tmdbId}` : null;
+    const storageKey = userKey ? `sinepusula_tv_eps_${userKey}_${tmdbId}` : null;
 
     let watchedEpisodes = new Set();
     if (storageKey) {

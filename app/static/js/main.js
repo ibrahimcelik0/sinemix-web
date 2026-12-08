@@ -1,4 +1,4 @@
-// SineMix - Klasik Posterli Kart (Grid) + Seçilebilir Çubuk (Bar) Görünümü,
+// SinePusula - Klasik Posterli Kart (Grid) + Seçilebilir Çubuk (Bar) Görünümü,
 // Sayfa Başına 20 Yapım Numaralı Sayfalama ve Film/Dizi Talep Sistemi
 document.addEventListener("DOMContentLoaded", () => {
     const mainNavbar = document.getElementById("mainNavbar");
@@ -14,8 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let toastTimer = null;
     function showToast(message, opts) {
-        if (window.SineMixUI) {
-            window.SineMixUI.toast(message, opts || {});
+        if (window.SinePusulaUI) {
+            window.SinePusulaUI.toast(message, opts || {});
             return;
         }
         if (!toastEl) return;
@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // 1. Transparan (Glassmorphism) "✨ Neden Önerildi?" Modal Yönetimi
+    // 1. Transparan (Glassmorphism) "Neden Önerildi?" Modal Yönetimi
     // =========================================================================
     const whyModal = document.getElementById("whyRecommendedModal");
     const closeWhyModalBtn = document.getElementById("closeWhyModalBtn");
@@ -207,13 +207,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 seedSources.forEach((src) => {
                     const pill = document.createElement("span");
                     pill.className = "modal-reason-pill source-pill";
-                    pill.textContent = `⭐ ${src.title} (${src.rating}/10 puan verdin)`;
+                    pill.textContent = `${src.title} (${src.rating}/10 puan verdin)`;
                     whyModalSourcesList.appendChild(pill);
                 });
             } else {
                 const pill = document.createElement("span");
                 pill.className = "modal-reason-pill source-pill";
-                pill.textContent = "⭐ İzleme listendeki yüksek puan profilin";
+                pill.textContent = "İzleme listendeki yüksek puan profilin";
                 whyModalSourcesList.appendChild(pill);
             }
         }
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Satırlı öneri ekranı (recs.js) aynı modalı kullanır
-    window.SineMixOpenWhy = openWhyRecommendedModal;
+    window.SinePusulaOpenWhy = openWhyRecommendedModal;
 
     if (closeWhyModalBtn) closeWhyModalBtn.addEventListener("click", closeWhyRecommendedModal);
     if (whyModal) {
@@ -643,7 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================================================
     function syncGuestWatchlistSessionStorage() {
         try {
-            sessionStorage.setItem("sinemix_guest_watchlist", JSON.stringify(guestWatchlist));
+            sessionStorage.setItem("sinepusula_guest_watchlist", JSON.stringify(guestWatchlist));
         } catch (_) {}
     }
 
@@ -716,7 +716,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div class="media-card-body">
                 <div class="media-meta-row">
-                    <span class="tmdb-score">⭐ ${escapeHtml(String(item.vote_average))}</span>
+                    <span class="tmdb-score">${escapeHtml(String(item.vote_average))}</span>
                     <span class="card-year-inline">${escapeHtml(String(item.release_year || ""))}</span>
                     <div class="genre-tags">${genreTagsHtml}</div>
                 </div>
@@ -725,7 +725,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </h3>
                 <p class="media-overview">${escapeHtml(item.overview || "")}</p>
                 <button type="button" class="why-modal-trigger-btn" aria-haspopup="dialog">
-                    <span class="sparkle-icon">✨</span>
+                    <span class="sparkle-icon"></span>
                     <span>Neden Önerildi?</span>
                     <span class="why-score-pill">%${item.match_score} Uyum</span>
                 </button>
@@ -877,7 +877,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const quickRateAnchor = card.querySelector(".card-quickrate-anchor") || card.querySelector(".media-card-body");
             const savedDateMetaEl = card.querySelector(".card-saved-date-meta");
             const cardItem = { tmdb_id: tmdbId, media_type: mediaType, title, poster_path: posterPath };
-            const UI = window.SineMixUI;
+            const UI = window.SinePusulaUI;
 
             // Sunucu/misafir listesine kaydet (rating: null => puanlanmadı)
             async function persistWatch(rating, extra = {}) {
@@ -906,7 +906,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 if (data.item && savedDateMetaEl && mediaType === "movie") {
                     savedDateMetaEl.hidden = !(data.item.has_watched_date && data.item.watched_date_label);
-                    if (!savedDateMetaEl.hidden) savedDateMetaEl.textContent = `📅 ${data.item.watched_date_label}`;
+                    if (!savedDateMetaEl.hidden) savedDateMetaEl.textContent = `${data.item.watched_date_label}`;
                 }
                 return data;
             }
@@ -980,7 +980,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     onRate: (v) => saveRating(v),
                     onClose: () => notifyChange("quickrate-closed"),
                     extraAction: mediaType === "movie" && isAuthenticated
-                        ? { label: "📅 Tarih ekle", onClick: (current) => askWatchDate(current) }
+                        ? { label: "Tarih ekle", onClick: (current) => askWatchDate(current) }
                         : null,
                 });
             }
@@ -1312,7 +1312,7 @@ document.addEventListener("DOMContentLoaded", () => {
             updateCounters(0);
             syncDiscoverCardsWithGuestWatchlist();
             await refreshGuestRecommendationsPreview(false);
-            showToast("🗑️ Geçici liste sıfırlandı.");
+            showToast("Geçici liste sıfırlandı.");
             return;
         }
 
@@ -1322,7 +1322,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 headers: { Accept: "application/json" },
             });
             if (res.ok) {
-                showToast("🗑️ İzleme listeniz sıfırlandı.");
+                showToast("İzleme listeniz sıfırlandı.");
                 setTimeout(() => window.location.reload(), 380);
             }
         } catch (err) {
@@ -1338,7 +1338,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (scrollToGuestRecsBtn) {
         scrollToGuestRecsBtn.addEventListener("click", async () => {
             if (guestWatchlist.length === 0) {
-                showToast("✨ Öneri hesaplamak için önce listeden birkaç film veya diziye puan verin.");
+                showToast("Öneri hesaplamak için önce listeden birkaç film veya diziye puan verin.");
             } else {
                 await refreshGuestRecommendationsPreview(true);
             }
@@ -1398,7 +1398,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <div class="media-card-body">
                         <div class="media-meta-row">
-                            <span class="tmdb-score">⭐ ${escapeHtml(String(item.vote_average))}</span>
+                            <span class="tmdb-score">${escapeHtml(String(item.vote_average))}</span>
                             <span class="card-year-inline">${escapeHtml(String(item.release_year || ""))}</span>
                             <div class="genre-tags">${genreTagsHtml}</div>
                         </div>
@@ -1426,7 +1426,7 @@ document.addEventListener("DOMContentLoaded", () => {
             params.set("sort_by", discoverState.sortBy);
 
             try {
-                const data = await window.SineMixUI.api(`/api/catalog/search?${params.toString()}`);
+                const data = await window.SinePusulaUI.api(`/api/catalog/search?${params.toString()}`);
                 renderDiscoverCards(data.items || []);
                 document.dispatchEvent(new CustomEvent("smx:search-results", {
                     detail: { q: discoverState.q, items: data.items || [] },
@@ -1475,7 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // 8. "🎬 Film / Dizi Talep Et" Modal & Form Yönetimi (data/requests.json)
+    // 8. "Film / Dizi Talep Et" Modal & Form Yönetimi (data/requests.json)
     // =========================================================================
     const requestModal = document.getElementById("contentRequestModal");
     const closeRequestModalBtn = document.getElementById("closeRequestModalBtn");
@@ -1534,7 +1534,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (submitRequestBtn) {
                 submitRequestBtn.disabled = true;
-                submitRequestBtn.textContent = "⏳ Gönderiliyor...";
+                submitRequestBtn.textContent = "Gönderiliyor...";
             }
 
             try {
@@ -1557,7 +1557,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         requestFeedbackAlert.textContent = `✓ ${data.message}`;
                         requestFeedbackAlert.hidden = false;
                     }
-                    showToast(`🎬 ${data.message}`);
+                    showToast(`${data.message}`);
                     contentRequestForm.reset();
                     if (reqUsernameInput && reqUsernameInput.dataset.defaultVal) {
                         reqUsernameInput.value = reqUsernameInput.dataset.defaultVal;
@@ -1569,7 +1569,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         closeRequestModal();
                     }, 1500);
                 } else if (data.error && requestFeedbackAlert) {
-                    requestFeedbackAlert.textContent = `⚠️ ${data.error}`;
+                    requestFeedbackAlert.textContent = `${data.error}`;
                     requestFeedbackAlert.hidden = false;
                 }
             } catch (err) {
@@ -1577,7 +1577,7 @@ document.addEventListener("DOMContentLoaded", () => {
             } finally {
                 if (submitRequestBtn) {
                     submitRequestBtn.disabled = false;
-                    submitRequestBtn.textContent = "📨 Talebi Gönder";
+                    submitRequestBtn.textContent = "Talebi Gönder";
                 }
             }
         });
@@ -1606,8 +1606,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const saveBtn = document.getElementById("detailSaveWatchlistBtn");
         const saveBtnLabel = document.getElementById("detailWatchBtnLabel");
         const iconCheck = document.getElementById("detailWatchBtnIconCheck");
-        const iconPlus = document.getElementById("detailWatchBtnIconPlus");
-        const sinemixScoreBadge = document.getElementById("detailSinemixScoreBadge");
+        const sinepusulaScoreBadge = document.getElementById("detailSinepusulaScoreBadge");
         const watchedRibbon = document.getElementById("detailWatchedRibbon");
         const userRatingVal = document.getElementById("detailUserRatingVal");
         const ratePromptLabel = document.getElementById("detailRatePromptLabel");
@@ -1625,12 +1624,17 @@ document.addEventListener("DOMContentLoaded", () => {
             } else if (saveBtn) {
                 saveBtn.textContent = inList ? "İzledim" : "Listeye Ekle";
             }
-            if (iconCheck) iconCheck.hidden = !inList;
-            if (iconPlus) iconPlus.hidden = inList;
+            if (iconCheck) {
+                if (inList) {
+                    iconCheck.removeAttribute("hidden");
+                } else {
+                    iconCheck.setAttribute("hidden", "");
+                }
+            }
 
             if (watchedRibbon) watchedRibbon.hidden = !inList;
-            if (sinemixScoreBadge) {
-                sinemixScoreBadge.hidden = !(inList && starTxt);
+            if (sinepusulaScoreBadge) {
+                sinepusulaScoreBadge.hidden = !(inList && starTxt);
             }
             if (userRatingVal && starTxt) {
                 userRatingVal.textContent = starTxt;
@@ -1793,33 +1797,48 @@ document.addEventListener("DOMContentLoaded", () => {
             await saveDetailRating(decision.rating10, decision);
         }
 
-        // Listeye Ekle / İzledim butonu ve sağ üstteki SineMix Puanım rozeti aynı ekranı açar
+        // Listeye Ekle / İzledim butonu ve sağ üstteki SinePusula Puanım rozeti aynı ekranı açar
         if (saveBtn) {
             saveBtn.addEventListener("click", openDetailWatchModal);
         }
-        if (sinemixScoreBadge) {
-            sinemixScoreBadge.addEventListener("click", openDetailWatchModal);
+        if (sinepusulaScoreBadge) {
+            sinepusulaScoreBadge.addEventListener("click", openDetailWatchModal);
         }
 
         const openTrailerBtn = document.getElementById("openTrailerModalBtn");
         const closeTrailerBtn = document.getElementById("closeTrailerModalBtn");
         const trailerModal = document.getElementById("trailerModal");
         const trailerIframe = document.getElementById("trailerYoutubeIframe");
+        let closeTrailerTimer = null;
 
         function openTrailerModal() {
             if (!trailerModal) return;
+            clearTimeout(closeTrailerTimer);
             if (trailerIframe && trailerKey) {
                 trailerIframe.src = `https://www.youtube.com/embed/${trailerKey}?autoplay=1&rel=0`;
             }
+            trailerModal.classList.remove("is-closing");
             trailerModal.hidden = false;
+            void trailerModal.offsetWidth;
+            requestAnimationFrame(() => {
+                document.body.classList.add("is-trailer-open");
+                trailerModal.classList.add("is-open");
+            });
         }
 
         function closeTrailerModal() {
-            if (!trailerModal) return;
-            trailerModal.hidden = true;
+            if (!trailerModal || trailerModal.hidden) return;
+            clearTimeout(closeTrailerTimer);
             if (trailerIframe) {
                 trailerIframe.src = "";
             }
+            document.body.classList.remove("is-trailer-open");
+            trailerModal.classList.remove("is-open");
+            trailerModal.classList.add("is-closing");
+            closeTrailerTimer = setTimeout(() => {
+                trailerModal.hidden = true;
+                trailerModal.classList.remove("is-closing");
+            }, 240);
         }
 
         if (openTrailerBtn) openTrailerBtn.addEventListener("click", openTrailerModal);
@@ -1829,6 +1848,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (e.target === trailerModal) closeTrailerModal();
             });
         }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && trailerModal && !trailerModal.hidden) {
+                closeTrailerModal();
+            }
+        });
     }
 
     // =========================================================================
@@ -1839,8 +1863,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const tsStarsHost = document.getElementById("timeSlotStars");
         const tsMarkWatchedBtn = document.getElementById("timeSlotMarkWatchedBtn");
         // Puan isteğe bağlı: seçilmezse null gönderilir
-        const tsStars = tsStarsHost && window.SineMixUI
-            ? window.SineMixUI.starRating(tsStarsHost, { value: null, label: "Günün seansı filmi için puanın" })
+        const tsStars = tsStarsHost && window.SinePusulaUI
+            ? window.SinePusulaUI.starRating(tsStarsHost, { value: null, label: "Günün seansı filmi için puanın" })
             : null;
 
         function applyNewTimeSlotMoviePayload(showcase) {
@@ -1885,10 +1909,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const scoreEl = document.getElementById("timeSlotScoreText");
-            if (scoreEl) scoreEl.textContent = `⭐ ${m.vote_average} / 10`;
+            if (scoreEl) scoreEl.textContent = `${m.vote_average} / 10`;
 
             const yearEl = document.getElementById("timeSlotYearText");
-            if (yearEl) yearEl.textContent = `📅 ${m.release_year}`;
+            if (yearEl) yearEl.textContent = `${m.release_year}`;
 
             const genresRow = document.getElementById("timeSlotGenresRow");
             if (genresRow) {
@@ -1928,7 +1952,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 } catch (_) {}
 
                 const rating = tsStars && tsStars.value ? tsStars.value : null;
-                const UI = window.SineMixUI;
+                const UI = window.SinePusulaUI;
                 tsMarkWatchedBtn.disabled = true;
                 tsMarkWatchedBtn.setAttribute("aria-busy", "true");
                 tsMarkWatchedBtn.textContent = "Kaydediliyor…";

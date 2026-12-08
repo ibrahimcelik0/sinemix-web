@@ -1,4 +1,4 @@
-// SineMix ortak arayüz yardımcıları (window.SineMixUI)
+// SinePusula ortak arayüz yardımcıları (window.SinePusulaUI)
 // - toast(): "Geri al" eylemli, ekran okuyucuya duyurulan bildirim
 // - api(): Türkçe ve çözüm öneren hata mesajlarıyla fetch sarmalayıcısı
 // - starRating(): yarım yıldız destekli 5 yıldız (1–10 puan ölçeğine birebir karşılık gelir)
@@ -343,7 +343,7 @@
 
     document.addEventListener("DOMContentLoaded", () => initRows());
 
-    window.SineMixUI = {
+    window.SinePusulaUI = {
         toast, api, handleError, ApiError,
         watch, unwatch, feedback, updateNavCount,
         starRating, ratingLabel, quickRate, closeQuickRate, initRows,

@@ -15,6 +15,8 @@ Profile feature iş mantığı:
 """
 
 from collections import Counter
+import json
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.utils import rating_or
@@ -66,7 +68,7 @@ def get_dynamic_user_profile(current_user: Optional[Dict[str, Any]] = None) -> D
             "email": "",
             "role": "Misafir",
             "avatar_initial": "M",
-            "bio": "SineMix kişisel film ve dizi öneri platformu üyesi.",
+            "bio": "SinePusula kişisel film ve dizi öneri platformu üyesi.",
             "uyelik_tarihi": "2026",
             "son_giris_tarihi": "2026",
         }
@@ -76,12 +78,12 @@ def get_dynamic_user_profile(current_user: Optional[Dict[str, Any]] = None) -> D
     last_name = current_user.get("last_name") or ""
     full_name = current_user.get("full_name") or f"{first_name} {last_name}".strip() or username
     email = current_user.get("email", "")
-    role = current_user.get("role", "SineMix Üyesi")
+    role = current_user.get("role", "SinePusula Üyesi")
     created_raw = str(current_user.get("created_at", "2026-11-20"))[:10]
     last_login_raw = str(current_user.get("last_login_at") or created_raw)[:10]
     bio = (
         current_user.get("bio")
-        or f"Merhaba, ben {full_name}! SineMix kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum."
+        or f"Merhaba, ben {full_name}! SinePusula kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum."
     )
 
     return {
@@ -347,14 +349,14 @@ def compute_user_profile_metrics(watchlist_items: List[Dict[str, Any]]) -> Dict[
     active_universes_count = 0
 
     badge_icons = {
-        "marvel": "🛡️",
-        "star-wars": "⚔️",
-        "dc": "🦇",
-        "middle-earth-magic": "💍",
-        "pixar": "🚀",
-        "disney": "🏰",
-        "epic-series": "👑",
-        "dark-sci-fi": "🌀",
+        "marvel": "",
+        "star-wars": "",
+        "dc": "",
+        "middle-earth-magic": "",
+        "pixar": "",
+        "disney": "",
+        "epic-series": "",
+        "dark-sci-fi": "",
     }
 
     for col in all_collections:
@@ -371,14 +373,14 @@ def compute_user_profile_metrics(watchlist_items: List[Dict[str, Any]]) -> Dict[
         if is_completed:
             completed_universes_count += 1
             active_universes_count += 1
-            status_label = "🏆 Evren Tamamlandı"
+            status_label = "Evren Tamamlandı"
             status_tone = "completed"
         elif is_started:
             active_universes_count += 1
-            status_label = f"🔥 %{percent} Tamamlandı"
+            status_label = f"%{percent} Tamamlandı"
             status_tone = "in-progress"
         else:
-            status_label = "🌌 Keşfetmeye Hazır"
+            status_label = "Keşfetmeye Hazır"
             status_tone = "not-started"
 
         slug = str(col.get("slug", ""))
@@ -387,7 +389,7 @@ def compute_user_profile_metrics(watchlist_items: List[Dict[str, Any]]) -> Dict[
             "title": col.get("title", ""),
             "group": col.get("group", "universe"),
             "tagline": col.get("tagline", ""),
-            "icon": badge_icons.get(slug, "🎬"),
+            "icon": badge_icons.get(slug, ""),
             "watched_count": watched_in_col,
             "total_count": total_in_col,
             "percent": percent,
@@ -416,3 +418,155 @@ def compute_user_profile_metrics(watchlist_items: List[Dict[str, Any]]) -> Dict[
         "universe_badges": universe_badges,
         "yearly_stats": yearly_data,
     }
+
+
+def _get_data_root() -> Path:
+    return Path(__file__).resolve().parent.parent.parent.parent / "data"
+
+
+def count_user_comments(username: str) -> int:
+    """`data/comments.json` içinde kullanıcının yaptığı toplam yorum sayısını döndürür."""
+    target = (username or "").strip().lstrip("@").casefold()
+    if not target:
+        return 0
+    comments_path = _get_data_root() / "comments.json"
+    if not comments_path.exists():
+        return 0
+    try:
+        raw = comments_path.read_text(encoding="utf-8").strip()
+        if not raw:
+            return 0
+        data = json.loads(raw)
+        if not isinstance(data, list):
+            return 0
+        return sum(
+            1
+            for entry in data
+            if isinstance(entry, dict)
+            and str(entry.get("username", "")).strip().lstrip("@").casefold() == target
+        )
+    except Exception:
+        return 0
+
+
+def _normalize_favorite_entry(raw: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    if not isinstance(raw, dict):
+        return None
+    try:
+        tmdb_id = int(raw.get("tmdb_id") or 0)
+    except (TypeError, ValueError):
+        return None
+    if tmdb_id <= 0:
+        return None
+    media_type = "tv" if str(raw.get("media_type", "movie")).lower() == "tv" else "movie"
+    cat_item = CatalogRepository.get_by_id(tmdb_id, media_type)
+    title = str(raw.get("title") or (cat_item.get("title") if cat_item else "") or "").strip()
+    poster_path = str(
+        raw.get("poster_path")
+        or (cat_item.get("poster_path") if cat_item else "")
+        or "/static/img/no-poster.svg"
+    ).strip()
+    release_year = raw.get("release_year") or (cat_item.get("release_year") if cat_item else "")
+    return {
+        "tmdb_id": tmdb_id,
+        "media_type": media_type,
+        "title": title,
+        "poster_path": poster_path,
+        "release_year": release_year,
+    }
+
+
+def get_user_favorites(user_id: Optional[str]) -> List[Dict[str, Any]]:
+    """Kullanıcının seçtiği en fazla 3 favori içeriği soldan sağa sıralı döndürür."""
+    if not user_id:
+        return []
+    users_path = _get_data_root() / "users.json"
+    if not users_path.exists():
+        return []
+    try:
+        users = json.loads(users_path.read_text(encoding="utf-8"))
+        if not isinstance(users, list):
+            return []
+        for u in users:
+            if str(u.get("id")) == str(user_id):
+                raw_favs = u.get("favorites") or []
+                normalized: List[Dict[str, Any]] = []
+                seen = set()
+                for entry in raw_favs:
+                    item = _normalize_favorite_entry(entry)
+                    if not item:
+                        continue
+                    key = (item["media_type"], item["tmdb_id"])
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    normalized.append(item)
+                    if len(normalized) == 3:
+                        break
+                return normalized
+    except Exception:
+        return []
+    return []
+
+
+def save_user_favorites(user_id: str, favorites: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Kullanıcının en fazla 3 favori içeriğini soldan sağa sıkıştırarak `data/users.json` içine kaydeder."""
+    normalized: List[Dict[str, Any]] = []
+    seen = set()
+    for entry in favorites or []:
+        item = _normalize_favorite_entry(entry)
+        if not item:
+            continue
+        key = (item["media_type"], item["tmdb_id"])
+        if key in seen:
+            continue
+        seen.add(key)
+        normalized.append(item)
+        if len(normalized) == 3:
+            break
+
+    users_path = _get_data_root() / "users.json"
+    if not users_path.exists():
+        return normalized
+    try:
+        users = json.loads(users_path.read_text(encoding="utf-8"))
+        if not isinstance(users, list):
+            return normalized
+        updated = False
+        for u in users:
+            if str(u.get("id")) == str(user_id):
+                u["favorites"] = normalized
+                updated = True
+                break
+        if updated:
+            users_path.write_text(json.dumps(users, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+    return normalized
+
+
+def build_favorite_candidates(watchlist_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Favori seçimi için önce kullanıcının izlediklerini, ardından tüm kataloğu döndürür."""
+    candidates: List[Dict[str, Any]] = []
+    seen = set()
+    for src in (watchlist_items or [], CatalogRepository.get_all() or []):
+        for entry in src:
+            try:
+                tid = int(entry.get("tmdb_id") or 0)
+            except (TypeError, ValueError):
+                continue
+            if tid <= 0:
+                continue
+            mtype = "tv" if str(entry.get("media_type", "movie")).lower() == "tv" else "movie"
+            key = (mtype, tid)
+            if key in seen:
+                continue
+            seen.add(key)
+            candidates.append({
+                "tmdb_id": tid,
+                "media_type": mtype,
+                "title": str(entry.get("title") or "").strip(),
+                "poster_path": str(entry.get("poster_path") or "/static/img/no-poster.svg"),
+                "release_year": entry.get("release_year") or "",
+            })
+    return candidates

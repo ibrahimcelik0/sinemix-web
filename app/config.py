@@ -32,7 +32,7 @@ _load_dotenv_file(BASE_DIR / ".env", override=True)
 
 class Config:
     """Temel uygulama yapılandırma sınıfı."""
-    SECRET_KEY = os.environ.get("SECRET_KEY", "sinemix-gelistirme-gizli-anahtari")
+    SECRET_KEY = os.environ.get("SECRET_KEY", "sinepusula-gelistirme-gizli-anahtari")
     DEBUG = False
     TESTING = False
     TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "").strip()

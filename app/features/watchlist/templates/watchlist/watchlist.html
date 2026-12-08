@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SineMix - İzlediklerim ({{ stats.total }} Yapım){% endblock %}
+{% block title %}SinePusula - İzlediklerim ({{ stats.total }} Yapım){% endblock %}
 
 {% block body_class %}page-home{% endblock %}
 
@@ -14,22 +14,22 @@
     <div class="platform-container">
         <header class="section-hero compact-hero">
             <div class="hero-left">
-                <h1 class="section-main-title">📋 İzleme Listem ({{ stats.total }})</h1>
+                <h1 class="section-main-title">İzleme Listem ({{ stats.total }})</h1>
                 <span class="api-status-pill">
                     <span class="status-dot live"></span>
-                    Film: <strong>{{ stats.movie_count }}</strong> • Dizi: <strong>{{ stats.tv_count }}</strong> • Ort. Puan: <strong class="gold-text">⭐ {{ stats.avg_rating }}</strong>
+                    Film: <strong>{{ stats.movie_count }}</strong> • Dizi: <strong>{{ stats.tv_count }}</strong> • Ort. Puan: <strong class="gold-text">{{ stats.avg_rating }}</strong>
                 </span>
             </div>
 
             <div class="hero-actions">
                 <button type="button" class="btn-request-content open-request-modal-btn">
-                    🎬 Film / Dizi Talep Et
+                    Film / Dizi Talep Et
                 </button>
                 <button type="button" id="clearWatchlistBtn" class="btn-danger-action" {{ 'hidden' if not items else '' }}>
-                    🗑️ Listeyi Sıfırla
+                    Listeyi Sıfırla
                 </button>
                 <a href="{{ url_for('recommendations.recommendations_page') }}" class="btn-gold-action">
-                    ✨ Önerileri Hesapla
+                    Önerileri Hesapla
                 </a>
             </div>
         </header>
@@ -158,7 +158,7 @@
                             <div class="card-quickrate-anchor"></div>
                             {% if item.media_type == 'movie' %}
                                 <div class="card-saved-date-meta" {{ '' if (item.has_watched_date and item.watched_date_label) else 'hidden' }}>
-                                    📅 {{ item.watched_date_label }}
+                                    {{ item.watched_date_label }}
                                 </div>
                             {% endif %}
                         </div>
@@ -169,15 +169,13 @@
             <nav id="numberedPaginationBar" class="numbered-pagination-bar" aria-label="Sayfalama"></nav>
 
             <div id="tabEmptyState" class="empty-filter-state" hidden>
-                <div class="empty-icon">🎬</div>
                 <h3>Bu Kategoride Eşleşen Yapım Yok</h3>
             </div>
         {% else %}
             <div class="empty-filter-state">
-                <div class="empty-icon">📋</div>
                 <h3>Henüz İzlediğiniz Bir Yapım Eklenmedi</h3>
                 <div class="u-actions-center">
-                    <a href="{{ url_for('catalog.discover') }}" class="btn-gold-action">🔍 Keşfet'e Git ve Puanla</a>
+                    <a href="{{ url_for('catalog.discover') }}" class="btn-gold-action">Keşfet'e Git ve Puanla</a>
                 </div>
             </div>
         {% endif %}

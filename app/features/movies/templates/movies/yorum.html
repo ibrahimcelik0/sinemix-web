@@ -1,133 +1,947 @@
 {% extends "base.html" %}
 
-{% block title %}Yorum Yap - {{ film_adi }}{% endblock %}
+{% block title %}Yorum Yap - {{ film_adi }} | SinePusula{% endblock %}
+
+{% block body_class %}page-comment-ticket {{ 'is-embedded' if is_embedded else '' }}{% endblock %}
 
 {% block extra_css %}
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ==========================================================================
+       YORUM YAP EKRANI — SİNEMA BİLETİ KONSEPTİ
+       Ferah, boğmayan sıcak taş/keten zemin + ortada antrasit sinema bileti
+       ========================================================================== */
+    body.page-comment-ticket {
+        --ticket-bg-top: #E9E7DF;
+        --ticket-bg-mid: #DCD9CE;
+        --ticket-bg-bot: #D0CDC1;
+        --ticket-ink: #1D1E18;
+        --ticket-muted: #4E4D47;
+        --ticket-dark: #21221C;
+        --ticket-stub: #3E3D38;
+        --ticket-cream: #F2F0E8;
+        --ticket-cream-soft: #C9C7BD;
+        --ticket-line: rgba(242, 240, 232, 0.18);
 
-    body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #050505;
-        color: white;
-        height: 100vh;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 100vh !important;
+        background: linear-gradient(155deg, var(--ticket-bg-top) 0%, var(--ticket-bg-mid) 54%, var(--ticket-bg-bot) 100%) !important;
+        color: var(--ticket-ink) !important;
+        font-family: "Poppins", "Segoe UI", sans-serif !important;
+        overflow-x: hidden !important;
+    }
+
+    body.page-comment-ticket .cinema-hero-stage-backdrop,
+    body.page-comment-ticket .cinema-top-header {
+        display: none !important;
+    }
+
+    body.page-comment-ticket .cinema-fullbleed-main {
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .ticket-page-shell {
+        min-height: 100vh;
+        width: 100%;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
         align-items: center;
-        background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+        padding: 28px 24px 72px;
+        gap: 24px;
     }
 
-    .glass-form {
-        width: 90%;
-        max-width: 600px;
-        padding: 50px;
-        background: rgba(255, 255, 255, 0.05);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-        animation: slideUp 0.6s ease-out;
+    /* Bileti İlk Açılışta Ekranın Tam Ortasına (Dikey + Yatay) Oturtan Sahne */
+    .ticket-center-stage {
+        width: 100%;
+        min-height: calc(100vh - 120px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
     }
 
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
+    /* Üst Minimal Gezinme Satırı */
+    .ticket-top-bar {
+        width: 100%;
+        max-width: 920px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
     }
 
-    h2 {
-        margin-bottom: 10px;
-        font-size: 2rem;
-        text-align: center;
-    }
-
-    .sub-title {
-        text-align: center;
-        color: #aaa;
-        margin-bottom: 30px;
-        font-size: 0.9rem;
-    }
-
-    .form-group {
-        margin-bottom: 20px;
-    }
-
-    label {
-        display: block;
-        margin-bottom: 8px;
+    .ticket-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 5px;
+        background: rgba(33, 34, 28, 0.08);
+        border: 1px solid rgba(33, 34, 28, 0.22);
+        color: var(--ticket-ink);
+        font-size: 0.84rem;
         font-weight: 600;
-        color: #ddd;
-        font-size: 0.9rem;
-    }
-
-    input, textarea {
-        width: 100%;
-        padding: 15px;
-        background: rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        color: white;
-        font-family: inherit;
-        font-size: 1rem;
-        transition: 0.3s;
-    }
-
-    input:focus, textarea:focus {
-        outline: none;
-        border-color: #f5c518;
-        background: rgba(0, 0, 0, 0.5);
-    }
-
-    .btn-submit {
-        width: 100%;
-        padding: 15px;
-        background: #f5c518;
-        color: #000;
-        font-weight: bold;
-        border: none;
-        border-radius: 10px;
-        font-size: 1.1rem;
-        cursor: pointer;
-        transition: 0.3s;
-        margin-top: 10px;
-    }
-
-    .btn-submit:hover {
-        background: #d4a017;
-        transform: scale(1.02);
-    }
-
-    .btn-cancel {
-        display: block;
-        text-align: center;
-        margin-top: 20px;
-        color: #666;
         text-decoration: none;
-        font-size: 0.9rem;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
 
-    .btn-cancel:hover { color: #fff; }
+    .ticket-back-link:hover {
+        background: var(--ticket-dark);
+        border-color: var(--ticket-dark);
+        color: var(--ticket-cream);
+    }
+
+    .ticket-brand-mark {
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ticket-muted);
+        text-decoration: none;
+    }
+
+    .ticket-brand-mark:hover {
+        color: var(--ticket-ink);
+    }
+
+    /* Flash Bildirimleri */
+    .ticket-flash-stack {
+        width: 100%;
+        max-width: 920px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .ticket-flash-msg {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 16px;
+        border-radius: 6px;
+        background: var(--ticket-dark);
+        color: var(--ticket-cream);
+        border-left: 3px solid #A7A59C;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .ticket-flash-msg.is-error {
+        border-left-color: #D98A82;
+    }
+
+    .ticket-flash-close {
+        background: transparent;
+        border: none;
+        color: var(--ticket-cream-soft);
+        font-size: 1.15rem;
+        cursor: pointer;
+        padding: 0 4px;
+    }
+
+    /* ==========================================================================
+       TAM ORTADAKİ SİNEMA BİLETİ KONTEYNERİ (1024x491 • Koparma Çizgisi %72.85)
+       ========================================================================== */
+    .cinema-ticket-stage {
+        /* Yorumu Gönder butonunun bilet üzerindeki X / Y konumu (buradan ince ayar yapabilirsin) */
+        --submit-x: 86.5%;   /* Yatay (X): artırırsan SAĞA, azaltırsan SOLA kayar */
+        --submit-y: 85%;     /* Dikey (Y): artırırsan AŞAĞI, azaltırsan YUKARI kayar */
+
+        width: 100%;
+        max-width: 920px;
+        aspect-ratio: 1024 / 491;
+        min-height: 430px;
+        position: relative;
+        background-image: url("/static/img/comment-ticket.png");
+        background-size: 100% 100%;
+        background-position: center center;
+        background-repeat: no-repeat;
+        filter: drop-shadow(0 26px 46px rgba(23, 24, 18, 0.28));
+    }
+
+    .cinema-ticket-form {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: 72.85% 27.15%;
+        align-items: stretch;
+    }
+
+    /* Sol Ana Bilet Alanı */
+    .ticket-main-pane {
+        padding: 36px 42px 34px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .ticket-head-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--ticket-line);
+    }
+
+    .ticket-kicker {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ticket-cream-soft);
+        margin-bottom: 3px;
+    }
+
+    .ticket-movie-title {
+        margin: 0;
+        font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+        font-weight: 700;
+        color: var(--ticket-cream);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+    }
+
+    .ticket-user-handle {
+        flex-shrink: 0;
+        padding: 5px 11px;
+        border-radius: 4px;
+        background: rgba(242, 240, 232, 0.08);
+        border: 1px solid var(--ticket-line);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ticket-cream);
+        letter-spacing: 0.01em;
+    }
+
+    .ticket-editor-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+    }
+
+    .ticket-field-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ticket-cream-soft);
+    }
+
+    .ticket-textarea {
+        width: 100%;
+        flex: 1;
+        min-height: 145px;
+        resize: none;
+        padding: 14px 16px;
+        border-radius: 6px;
+        background: rgba(14, 15, 11, 0.45);
+        border: 1px solid rgba(242, 240, 232, 0.16);
+        color: var(--ticket-cream);
+        font-family: inherit;
+        font-size: 0.94rem;
+        line-height: 1.6;
+        transition: border-color 0.15s ease, background-color 0.15s ease, filter 0.22s ease;
+    }
+
+    .ticket-textarea::placeholder {
+        color: rgba(201, 199, 189, 0.52);
+    }
+
+    .ticket-textarea:focus {
+        outline: none;
+        border-color: rgba(242, 240, 232, 0.48);
+        background: rgba(14, 15, 11, 0.62);
+    }
+
+    /* Spoiler kutucuğu işaretli olduğunda yorum metni blurlanır (yazmak için odaklanınca geçici netleşir) */
+    .ticket-textarea.is-spoiler-blurred {
+        filter: blur(5px);
+    }
+
+    .ticket-textarea.is-spoiler-blurred:focus {
+        filter: blur(0);
+    }
+
+    /* Spoiler Kutucuğu Satırı */
+    .ticket-spoiler-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .ticket-spoiler-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ticket-cream);
+    }
+
+    .ticket-spoiler-checkbox {
+        width: 16px;
+        height: 16px;
+        accent-color: #F2F0E8;
+        cursor: pointer;
+    }
+
+    .ticket-spoiler-hint {
+        font-size: 0.76rem;
+        color: var(--ticket-cream-soft);
+        opacity: 0.82;
+    }
+
+    /* Misafir Durumu (Bilet İçi) */
+    .ticket-guest-box {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 20px;
+        border-radius: 6px;
+        background: rgba(14, 15, 11, 0.36);
+        border: 1px solid var(--ticket-line);
+    }
+
+    .ticket-guest-box p {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--ticket-cream-soft);
+    }
+
+    /* Sağ Bilet Koçanı (Stub — çentik kavisinin sağında temiz alan) */
+    .ticket-stub-pane {
+        padding: clamp(50px, 7.2vw, 78px) clamp(24px, 3.8vw, 40px) clamp(64px, 8vw, 88px) clamp(28px, 3.8vw, 42px);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: clamp(10px, 1.4vw, 14px);
+        min-width: 0;
+    }
+
+    .stub-meta-block {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(8px, 1.2vw, 12px);
+        min-width: 0;
+    }
+
+    .stub-stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .stub-stat-label {
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ticket-cream-soft);
+        opacity: 0.78;
+    }
+
+    .stub-stat-val {
+        font-size: clamp(0.8rem, 1vw, 0.88rem);
+        font-weight: 600;
+        color: var(--ticket-cream);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .stub-actions {
+        position: absolute;
+        left: var(--submit-x);
+        top: var(--submit-y);
+        transform: translate(-50%, -50%);
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ticket-submit-btn {
+        box-sizing: border-box;
+        width: auto;
+        padding: 6px 2px;
+        border: none;
+        border-bottom: 1px solid rgba(242, 240, 232, 0.42);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        text-shadow: none;
+        color: #F2F0E8;
+        font-family: inherit;
+        font-size: clamp(0.8rem, 1.05vw, 0.94rem);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1.25;
+        white-space: nowrap;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .ticket-submit-btn:hover {
+        background: transparent;
+        border-bottom-color: #F2F0E8;
+        opacity: 0.85;
+    }
+
+    .ticket-submit-btn:active {
+        opacity: 0.65;
+    }
+
+    /* ==========================================================================
+       BİLET ALTINDAKİ YORUMLAR LİSTESİ (FERAH AÇIK ZEMİNDE, SPOILER BLURLU)
+       ========================================================================== */
+    .ticket-comments-section {
+        width: 100%;
+        max-width: 920px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .ticket-comments-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(33, 34, 28, 0.18);
+    }
+
+    .ticket-comments-title {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--ticket-ink);
+    }
+
+    .ticket-comments-count {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ticket-muted);
+    }
+
+    .ticket-comments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ticket-comment-card {
+        padding: 18px 20px;
+        border-radius: 8px;
+        background: rgba(245, 243, 236, 0.84);
+        border: 1px solid rgba(33, 34, 28, 0.14);
+        box-shadow: 0 4px 14px rgba(23, 24, 18, 0.06);
+    }
+
+    .ticket-comment-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .ticket-comment-user {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ticket-ink);
+    }
+
+    .ticket-comment-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ticket-comment-date {
+        font-size: 0.76rem;
+        color: var(--ticket-muted);
+    }
+
+    .ticket-spoiler-tag {
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--ticket-dark);
+        color: var(--ticket-cream);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    .ticket-comment-body-wrap {
+        position: relative;
+    }
+
+    .ticket-comment-text {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.65;
+        color: #2B2C26;
+        white-space: pre-wrap;
+        word-break: break-word;
+        transition: filter 0.22s ease;
+    }
+
+    /* Spoiler İçeren Yorum — Blurlu Durum */
+    .ticket-comment-body-wrap.is-spoiler-hidden .ticket-comment-text {
+        filter: blur(7px);
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .ticket-spoiler-reveal-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 7px 14px;
+        border-radius: 5px;
+        background: var(--ticket-dark);
+        border: 1px solid #4F4F49;
+        color: var(--ticket-cream);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(23, 24, 18, 0.24);
+        transition: background-color 0.14s ease;
+    }
+
+    .ticket-spoiler-reveal-btn:hover {
+        background: var(--ticket-stub);
+    }
+
+    .ticket-comment-body-wrap:not(.is-spoiler-hidden) .ticket-spoiler-reveal-btn {
+        display: none;
+    }
+
+    .ticket-spoiler-rehide-btn {
+        margin-top: 8px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ticket-muted);
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .ticket-comment-body-wrap.is-spoiler-hidden .ticket-spoiler-rehide-btn {
+        display: none;
+    }
+
+    .ticket-empty-comments {
+        padding: 26px 20px;
+        border-radius: 8px;
+        background: rgba(245, 243, 236, 0.56);
+        border: 1px dashed rgba(33, 34, 28, 0.22);
+        text-align: center;
+        font-size: 0.88rem;
+        color: var(--ticket-muted);
+    }
+
+    /* Detay sayfası üzerinde transparan karartılmış overlay içinde açıldığında */
+    html:has(body.page-comment-ticket.is-embedded),
+    body.page-comment-ticket.is-embedded {
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-page-shell {
+        padding: 0 24px 72px;
+        gap: 18px;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-center-stage {
+        min-height: 100vh;
+        padding: 32px 0;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-top-bar {
+        display: none;
+    }
+
+    body.page-comment-ticket.is-embedded .cinema-ticket-stage {
+        filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.68));
+        animation: ticketSettleIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comments-section {
+        animation: commentsFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both;
+    }
+
+    @keyframes ticketSettleIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px) rotate(-0.8deg);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) rotate(0deg);
+        }
+    }
+
+    @keyframes commentsFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.page-comment-ticket.is-embedded .cinema-ticket-stage,
+        body.page-comment-ticket.is-embedded .ticket-comments-section {
+            animation: none !important;
+        }
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comments-header {
+        border-bottom-color: rgba(242, 240, 232, 0.22);
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comments-title {
+        color: #F2F0E8;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comments-count {
+        color: #C9C7BD;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comment-card {
+        background: rgba(33, 34, 28, 0.92);
+        border: 1px solid rgba(242, 240, 232, 0.14);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comment-user {
+        color: #F2F0E8;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comment-date {
+        color: #C9C7BD;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-comment-text {
+        color: #E4E2D9;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-spoiler-tag {
+        background: #3E3D38;
+        border: 1px solid #676660;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-spoiler-rehide-btn {
+        color: #C9C7BD;
+    }
+
+    body.page-comment-ticket.is-embedded .ticket-empty-comments {
+        background: rgba(33, 34, 28, 0.72);
+        border-color: rgba(242, 240, 232, 0.2);
+        color: #C9C7BD;
+    }
+
+    /* Responsive: Orta ve Dar Ekranlarda Akışkan Bilet ve Buton Düzeni */
+    @media (max-width: 960px) {
+        .ticket-main-pane {
+            padding: 26px 28px 24px 32px;
+        }
+    }
+
+    @media (max-width: 780px) {
+        .ticket-page-shell {
+            padding: 20px 16px 56px;
+        }
+
+        .ticket-center-stage,
+        body.page-comment-ticket.is-embedded .ticket-center-stage {
+            min-height: auto;
+            padding: 20px 0 12px;
+        }
+
+        .cinema-ticket-stage {
+            aspect-ratio: auto;
+            min-height: 0;
+            background-image: none;
+            background: linear-gradient(160deg, var(--ticket-dark) 0%, #2D2E28 65%, var(--ticket-stub) 100%);
+            border-radius: 14px;
+            border: 1px solid rgba(242, 240, 232, 0.22);
+        }
+
+        .cinema-ticket-form {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-main-pane {
+            padding: 22px 20px 18px;
+        }
+
+        .ticket-stub-pane {
+            padding: 18px 20px 22px;
+            gap: 16px;
+            border-top: 1px dashed rgba(242, 240, 232, 0.28);
+        }
+
+        .stub-meta-block {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stub-actions {
+            position: static;
+            transform: none;
+            justify-content: flex-start;
+            margin-top: 6px;
+        }
+
+        .ticket-submit-btn {
+            padding: 10px 0;
+            font-size: 0.92rem;
+        }
+    }
+
+    @media (max-width: 440px) {
+        .stub-meta-block {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-    <div class="glass-form">
-        <h2>Yorum Yap</h2>
-        <p class="sub-title">"{{ film_adi }}" hakkında düşüncelerini paylaş.</p>
-
-        <form action="#" method="POST">
-            <div class="form-group">
-                <label>Adın Soyadın</label>
-                <input type="text" name="isim" placeholder="Örn: Ahmet Yılmaz" required>
-            </div>
-
-            <div class="form-group">
-                <label>Yorumun</label>
-                <textarea name="yorum" rows="5" placeholder="Film hakkında ne düşünüyorsun?" required></textarea>
-            </div>
-
-            <button type="submit" class="btn-submit">Yorumu Gönder</button>
-
-            <a href="javascript:history.back()" class="btn-cancel">Vazgeç ve Geri Dön</a>
-        </form>
+<div class="ticket-page-shell">
+    <!-- Üst Minimal Gezinme -->
+    <div class="ticket-top-bar">
+        <a href="{{ back_url }}" class="ticket-back-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Filme Dön</span>
+        </a>
+        <a href="{{ url_for('catalog.discover') }}" class="ticket-brand-mark">SinePusula</a>
     </div>
+
+    <!-- İlk Açılışta Ekranın Tam Ortasındaki Sinema Bileti (Yorumlar Aşağıda Kaydırılabilir) -->
+    <div class="ticket-center-stage" id="ticketCenterStage">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="ticket-flash-stack">
+                    {% for category, message in messages %}
+                        <div class="ticket-flash-msg {{ 'is-error' if category == 'error' else '' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="ticket-flash-close" onclick="this.parentElement.remove()" aria-label="Kapat">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="cinema-ticket-stage" aria-label="Sinema Bileti Yorum Formu">
+        <form action="{{ url_for('movies.yorum_yap', film_ismi=film_adi, embed='1') if is_embedded else url_for('movies.yorum_yap', film_ismi=film_adi) }}" method="POST" class="cinema-ticket-form">
+            {% if is_embedded %}
+                <input type="hidden" name="embed" value="1">
+            {% endif %}
+            <!-- Sol Ana Bilet Alanı (%72.85) -->
+            <div class="ticket-main-pane">
+                <div class="ticket-head-row">
+                    <div>
+                        <span class="ticket-kicker">Yorum Bileti</span>
+                        <h1 class="ticket-movie-title">{{ film_adi }}</h1>
+                    </div>
+                </div>
+
+                {% if current_user %}
+                    <div class="ticket-editor-wrap">
+                        <label for="commentTextarea" class="ticket-field-label">Yorumun</label>
+                        <textarea id="commentTextarea"
+                                  name="yorum"
+                                  class="ticket-textarea"
+                                  placeholder="Film hakkında düşüncelerini yaz..."
+                                  required></textarea>
+                    </div>
+
+                    <div class="ticket-spoiler-bar">
+                        <label class="ticket-spoiler-label" for="spoilerCheckbox">
+                            <input type="checkbox"
+                                   id="spoilerCheckbox"
+                                   name="is_spoiler"
+                                   value="1"
+                                   class="ticket-spoiler-checkbox">
+                            <span>Spoiler içeriyor</span>
+                        </label>
+                    </div>
+                {% else %}
+                    <div class="ticket-guest-box">
+                        <p>Bu yapım hakkında yorum paylaşmak için hesabına giriş yapmalısın. Yorumlarda yalnızca kullanıcı adın görünür.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Sağ Bilet Koçanı (%27.15) -->
+            <aside class="ticket-stub-pane">
+                <div class="stub-meta-block">
+                    <div class="stub-stat-item">
+                        <span class="stub-stat-label">Kullanıcı</span>
+                        <span class="stub-stat-val">
+                            {{ '@' ~ current_user.username if current_user else 'Misafir' }}
+                        </span>
+                    </div>
+
+                    <div class="stub-stat-item">
+                        <span class="stub-stat-label">Paylaşım</span>
+                        <span class="stub-stat-val">{{ comments|length }} Yorum</span>
+                    </div>
+
+                    
+                </div>
+
+                <div class="stub-actions">
+                    {% if current_user %}
+                        <button type="submit" class="ticket-submit-btn">Yorumu Gönder</button>
+                    {% else %}
+                        <a href="{{ url_for('auth.login', next=back_url) }}" target="_top" class="ticket-submit-btn">Oturum Aç</a>
+                    {% endif %}
+                </div>
+            </aside>
+        </form>
+    </section>
+    </div>
+
+    <!-- Bu Filme Yapılan Yorumlar (Yalnızca Kullanıcı Adı + Spoiler Blurlama) -->
+    <section class="ticket-comments-section" aria-label="Yapılan Yorumlar">
+        <div class="ticket-comments-header">
+            <h2 class="ticket-comments-title">{{ film_adi }} — Yorumlar</h2>
+            <span class="ticket-comments-count">{{ comments|length }} yorum</span>
+        </div>
+
+        {% if comments %}
+            <div class="ticket-comments-list">
+                {% for c in comments %}
+                    <article class="ticket-comment-card">
+                        <div class="ticket-comment-meta">
+                            <span class="ticket-comment-user">@{{ c.username }}</span>
+                            <div class="ticket-comment-right">
+                                {% if c.is_spoiler %}
+                                    <span class="ticket-spoiler-tag">Spoiler</span>
+                                {% endif %}
+                                {% if c.created_at_label %}
+                                    <span class="ticket-comment-date">{{ c.created_at_label }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="ticket-comment-body-wrap {{ 'is-spoiler-hidden' if c.is_spoiler else '' }}">
+                            <p class="ticket-comment-text">{{ c.content }}</p>
+                            {% if c.is_spoiler %}
+                                <button type="button" class="ticket-spoiler-reveal-btn">
+                                    Spoiler — Görmek için tıkla
+                                </button>
+                                <button type="button" class="ticket-spoiler-rehide-btn">
+                                    Spoiler'ı tekrar gizle
+                                </button>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="ticket-empty-comments">
+                Henüz bu yapım için yorum yapılmamış. İlk yorumu yukarıdaki biletten paylaşabilirsin.
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const spoilerCheckbox = document.getElementById("spoilerCheckbox");
+    const commentTextarea = document.getElementById("commentTextarea");
+    const stubSpoilerState = document.getElementById("stubSpoilerState");
+
+    function syncSpoilerPreview() {
+        if (!spoilerCheckbox) return;
+        const isChecked = spoilerCheckbox.checked;
+        if (commentTextarea) {
+            commentTextarea.classList.toggle("is-spoiler-blurred", isChecked);
+        }
+        if (stubSpoilerState) {
+            stubSpoilerState.textContent = isChecked ? "Spoiler (Blurlu)" : "Normal";
+        }
+    }
+
+    if (spoilerCheckbox) {
+        spoilerCheckbox.addEventListener("change", syncSpoilerPreview);
+        syncSpoilerPreview();
+    }
+
+    document.querySelectorAll(".ticket-spoiler-reveal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const wrap = btn.closest(".ticket-comment-body-wrap");
+            if (wrap) wrap.classList.remove("is-spoiler-hidden");
+        });
+    });
+
+    document.querySelectorAll(".ticket-spoiler-rehide-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const wrap = btn.closest(".ticket-comment-body-wrap");
+            if (wrap) wrap.classList.add("is-spoiler-hidden");
+        });
+    });
+
+    // Overlay (embed=1) modunda karartılmış boş alana tıklayınca veya Esc'ye basınca kapat
+    if (document.body.classList.contains("is-embedded") && window.parent !== window) {
+        const shell = document.querySelector(".ticket-page-shell");
+        const centerStage = document.getElementById("ticketCenterStage");
+        if (shell) {
+            shell.addEventListener("click", (e) => {
+                if (e.target === shell || e.target === centerStage) {
+                    window.parent.postMessage("sinepusula-close-comments", "*");
+                }
+            });
+        }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                window.parent.postMessage("sinepusula-close-comments", "*");
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SineMix - Film & Dizi İzleme Listesi ve Kişiselleştirilmiş Öneri Platformu
+   SinePusula - Film & Dizi İzleme Listesi ve Kişiselleştirilmiş Öneri Platformu
    Aydınlık Tema — tüm değerler tokens.css değişkenlerinden okunur
    ========================================================================== */
 
@@ -850,7 +850,7 @@ body.page-home {
 }
 
 /* ==========================================================================
-   "✨ Neden Önerildi?" Minimal Kart Butonu & Glassmorphism Modal
+   "Neden Önerildi?" Minimal Kart Butonu & Glassmorphism Modal
    ========================================================================== */
 .why-modal-trigger-btn {
     display: flex;
@@ -3697,7 +3697,7 @@ body.page-home {
 }
 
 /* ==========================================================================
-   4. "🎬 Film / Dizi Talep Et" Butonu ve Glassmorphism Modalı
+   4. "Film / Dizi Talep Et" Butonu ve Glassmorphism Modalı
    ========================================================================== */
 .btn-request-content {
     display: inline-flex;
@@ -5478,7 +5478,7 @@ body.page-home {
 }
 
 
-/* İsteğe Bağlı "📅 İstersen İzlenme Tarihi Ekle" Onay Kutucuğu (Checkbox) Stilleri */
+/* İsteğe Bağlı "İstersen İzlenme Tarihi Ekle" Onay Kutucuğu (Checkbox) Stilleri */
 .optional-date-checkbox-label {
     display: inline-flex;
     align-items: center;
@@ -5597,10 +5597,10 @@ body.cinema-hall-body {
 .cinema-hall-body .navbar {
     position: relative !important;
     top: auto !important;
-    max-width: 1480px !important;
-    width: 94% !important;
+    max-width: 1680px !important;
+    width: 96% !important;
     margin: 0 auto !important;
-    padding: var(--space-5) 0 !important;
+    padding: 24px 0 !important;
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -5610,8 +5610,14 @@ body.cinema-hall-body {
     box-shadow: none !important;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
+    justify-content: flex-start;
+    gap: 28px;
+}
+
+.cinema-hall-body .navbar-left-cluster {
+    display: flex;
+    align-items: center;
+    gap: 36px;
 }
 
 .cinema-hall-body .navbar .logo {
@@ -5663,6 +5669,7 @@ body.cinema-hall-body {
     display: flex;
     align-items: center;
     gap: var(--space-4);
+    margin-left: auto !important;
 }
 
 .cinema-hall-body .navbar .btn-request-content,

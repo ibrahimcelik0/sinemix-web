@@ -177,7 +177,7 @@ def _build_cold_start_recommendations(
         enriched["is_cold_start"] = True
         enriched["match_badge_text"] = _format_match_badge(match_score, c_genres)
         enriched["why_recommended"] = (
-            f"SineMix Başlangıç Seçkisi • Yüksek izleyici puanı (⭐ {item.get('vote_average', 8.0)}) "
+            f"SinePusula Başlangıç Seçkisi • Yüksek izleyici puanı ({item.get('vote_average', 8.0)}) "
             f"ve {', '.join(c_genres[:2]) or 'Popüler'} türünde öne çıkan başyapıt."
         )
         enriched["_sort_score"] = q_norm
@@ -358,7 +358,7 @@ def get_personalized_recommendations(
         why_recommended = (
             " • ".join(reasons)
             if reasons
-            else f"İzleme profilin ve yüksek kalite puanı (⭐ {candidate.get('vote_average', 8.0)}) ile öne çıktı."
+            else f"İzleme profilin ve yüksek kalite puanı ({candidate.get('vote_average', 8.0)}) ile öne çıktı."
         )
 
         enriched = dict(candidate)
@@ -507,7 +507,7 @@ TIME_SLOTS_METADATA: Dict[int, Dict[str, str]] = {
     0: {
         "slot_index": "0",
         "hours_range": "00:00 – 07:59",
-        "badge": "🌙 Gece Seansı",
+        "badge": "Gece Seansı",
         "title": "Gece Yarısı Sineması",
         "subtitle": "Gecenin sessizliğinde atmosferiyle içine çeken, derin ve sürükleyici gece kuşağı seçkisi.",
         "slot_reason_suffix": "Gece kuşağının dingin atmosferinde tek oturuşta içine çekecek sürükleyici bir anlatım sunuyor.",
@@ -515,7 +515,7 @@ TIME_SLOTS_METADATA: Dict[int, Dict[str, str]] = {
     1: {
         "slot_index": "1",
         "hours_range": "08:00 – 15:59",
-        "badge": "☀️ Güne Başlarken",
+        "badge": "Güne Başlarken",
         "title": "Sabah & Gün İçi Seansı",
         "subtitle": "Günün enerjisini yükselten, güçlü kurgusu ve temposuyla öne çıkan açılış filmi.",
         "slot_reason_suffix": "Yüksek temposu ve akıcı kurgusuyla günün açılış seansı için ideal bir sinema deneyimi vadediyor.",
@@ -523,7 +523,7 @@ TIME_SLOTS_METADATA: Dict[int, Dict[str, str]] = {
     2: {
         "slot_index": "2",
         "hours_range": "16:00 – 23:59",
-        "badge": "🍿 Akşam Kafa Dağıtmalık",
+        "badge": "Akşam Kafa Dağıtmalık",
         "title": "Akşamüstü & Geceye Doğru",
         "subtitle": "Günün yorgunluğunu unutturacak, sinematik kalitesi yüksek akşam seansı başyapıtı.",
         "slot_reason_suffix": "Günün yorgunluğunu geride bırakıp sinematik bir dünyaya adım atmak için biçilmiş kaftan.",
@@ -653,7 +653,7 @@ def _build_why_watch_content(
 
     headline = (
         f"Zekice kurgulanmış {genre_label.lower()} atmosferi, sürükleyici temposu ve "
-        f"⭐ {vote_avg} puanıyla {quality_adj}."
+        f"{vote_avg} puanıyla {quality_adj}."
     )
 
     points: List[str] = []
@@ -662,31 +662,31 @@ def _build_why_watch_content(
     if keywords:
         kw_sample = ", ".join(f"#{k}" for k in keywords[:3])
         points.append(
-            f"🎭 Tür & Atmosfer: {genre_label} dinamiklerini ({kw_sample}) güçlü bir hikaye örgüsüyle harmanlıyor."
+            f"Tür & Atmosfer: {genre_label} dinamiklerini ({kw_sample}) güçlü bir hikaye örgüsüyle harmanlıyor."
         )
     else:
         points.append(
-            f"🎭 Tür & Atmosfer: {genre_label} türünün en iyi örneklerinden biri olarak izleyiciyi ilk dakikadan itibaren içine çekiyor."
+            f"Tür & Atmosfer: {genre_label} türünün en iyi örneklerinden biri olarak izleyiciyi ilk dakikadan itibaren içine çekiyor."
         )
 
     # Madde 2: Yönetmen / Kadro & İzleyici Puanı
     if director and director.lower() != "belirtilmemiş":
         points.append(
-            f"🎬 Sinematik İmza & Kalite: {director} rejisi ve ⭐ {vote_avg}/10 izleyici puanıyla ({release_year}) sinematik kalitesini kanıtlıyor."
+            f"Sinematik İmza & Kalite: {director} rejisi ve {vote_avg}/10 izleyici puanıyla ({release_year}) sinematik kalitesini kanıtlıyor."
         )
     else:
         points.append(
-            f"🎬 Sinematik Kalite & Puan: ⭐ {vote_avg}/10 TMDB/IMDb puanı ve {release_year} yapımı görsel anlatımıyla yüksek beğeni topluyor."
+            f"Sinematik Kalite & Puan: {vote_avg}/10 TMDB/IMDb puanı ve {release_year} yapımı görsel anlatımıyla yüksek beğeni topluyor."
         )
 
     # Madde 3: Seans Uyumu veya Kişisel Yedek Eşleşme Gerekçesi
     if is_fallback and matched_favorite_genres:
         fav_str = " & ".join(matched_favorite_genres[:2])
         points.append(
-            f"🎯 Sana Özel Seçim: İzleme geçmişinde yüksek puan verdiğin {fav_str} türleriyle doğrudan örtüşüyor."
+            f"Sana Özel Seçim: İzleme geçmişinde yüksek puan verdiğin {fav_str} türleriyle doğrudan örtüşüyor."
         )
     else:
-        points.append(f"✨ Bu Seans İçin Neden İdeal? {slot_info.get('slot_reason_suffix', '')}")
+        points.append(f"Bu Seans İçin Neden İdeal? {slot_info.get('slot_reason_suffix', '')}")
 
     return {
         "headline": headline,
@@ -717,7 +717,7 @@ def get_time_of_day_movie_showcase(
             "is_authenticated": False,
             "slot": slot_info,
             "locked_message": (
-                "Bu özel seans önerileri yalnızca SineMix üyelerine açıktır. "
+                "Bu özel seans önerileri yalnızca SinePusula üyelerine açıktır. "
                 "Sana özel günlük film seçkilerini ve 'Neden İzlenmeli?' notlarını görmek için giriş yap veya ücretsiz katıl."
             ),
             "movie": None,

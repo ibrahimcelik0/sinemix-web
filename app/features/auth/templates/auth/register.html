@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Kayıt Ol (Şifresiz OTP) - SineMix{% endblock %}
+{% block title %}Kayıt Ol (Şifresiz OTP) - SinePusula{% endblock %}
 
 {% block body_class %}page-home page-auth{% endblock %}
 
@@ -15,7 +15,7 @@
              data-next-url="{{ next_url or '' }}">
 
             <div class="auth-brand-header">
-                <span class="auth-logo-badge">✨ %100 Şifresiz Üyelik</span>
+                <span class="auth-logo-badge">%100 Şifresiz Üyelik</span>
                 <h1 class="auth-title">Yeni Hesap Oluştur</h1>
                 <p class="auth-subtitle">
                     Parola belirlemene gerek yok. Bilgilerini doldur, e-postana göndereceğimiz <strong>6 haneli tek kullanımlık doğrulama kodunu</strong> girerek hesabını oluştur.
@@ -84,17 +84,17 @@
                 </div>
 
                 <button type="submit" id="registerRequestOtpBtn" class="auth-submit-btn">
-                    ✨ Doğrulama Kodu Gönder
+                    Doğrulama Kodu Gönder
                 </button>
             </form>
 
             <p class="auth-switch-text">
-                Zaten bir SineMix hesabın var mı?
+                Zaten bir SinePusula hesabın var mı?
                 <a href="{{ url_for('auth.login', next=next_url) if next_url else url_for('auth.login') }}">Oturum Aç</a>
             </p>
 
             <div class="auth-passwordless-footer">
-                <span>🛡️ %100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
+                <span>%100 Şifresiz (Passwordless) • <code>secrets</code> 6 Haneli OTP Koruması</span>
             </div>
         </div>
     </div>
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = "⏳ Kontrol Ediliyor...";
+            submitBtn.textContent = "Kontrol Ediliyor...";
         }
 
         try {
@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
-                submitBtn.textContent = "✨ Doğrulama Kodu Gönder";
+                submitBtn.textContent = "Doğrulama Kodu Gönder";
             }
         }
     });

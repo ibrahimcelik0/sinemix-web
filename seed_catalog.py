@@ -1,5 +1,5 @@
 """
-SineMix — 434 Yapımlık Güvenli Katalog Veri Çekme ve Onarım Betiği (`seed_catalog.py`)
+SinePusula — 434 Yapımlık Güvenli Katalog Veri Çekme ve Onarım Betiği (`seed_catalog.py`)
 
 Özellikler:
 1. Sahte Baş Harfli Eski Kayıtları Temizleme:
@@ -43,10 +43,10 @@ from app.features.catalog.repository import normalize_genre_objects
 _load_dotenv_file(BASE_DIR / ".env")
 
 SYNTHETIC_OVERVIEW_MARKERS = (
-    "sürükleyici atmosferi ve güçlü anlatımıyla SineMix kataloğunda yer alıyor",
-    "SineMix 434 yapımlık ana arşivinde yer alan",
-    "SineMix arşivinde yer alan",
-    "yapımı SineMix kataloğunda",
+    "sürükleyici atmosferi ve güçlü anlatımıyla SinePusula kataloğunda yer alıyor",
+    "SinePusula 434 yapımlık ana arşivinde yer alan",
+    "SinePusula arşivinde yer alan",
+    "yapımı SinePusula kataloğunda",
 )
 
 
@@ -156,7 +156,7 @@ def _tmdb_api_get(api_key: str, endpoint: str, params: Dict[str, Any]) -> Option
     url = f"https://api.themoviedb.org/3{endpoint}?{urllib.parse.urlencode(query_params)}"
     req = urllib.request.Request(
         url,
-        headers={"Accept": "application/json", "User-Agent": "SineMix-Seeder/2.0"},
+        headers={"Accept": "application/json", "User-Agent": "SinePusula-Seeder/2.0"},
     )
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
@@ -315,7 +315,7 @@ def fetch_tv_seasons_via_tmdb(api_key: str, tmdb_id: int, fallback_still: str) -
 
 def seed_catalog(force_repair: bool = True) -> List[Dict[str, Any]]:
     """
-    434 yapımlık (`60 Dizi` + `11 Çizgi Film` + `363 Film`) SineMix kataloğunu
+    434 yapımlık (`60 Dizi` + `11 Çizgi Film` + `363 Film`) SinePusula kataloğunu
     doğrular, eski baş harfli (`ui-avatars.com`) sahte kayıtları temizler ve
     tüm yapımların geçerli `https://image.tmdb.org/t/p/w500/...` poster ve
     tam `overview` (>= 30 karakter) alanlarıyla `data/catalog.json` içinde
@@ -376,7 +376,7 @@ def seed_catalog(force_repair: bool = True) -> List[Dict[str, Any]]:
     seen_ids = set()
     updated_count = 0
 
-    print(f"🎬 SineMix 434 Yapımlık Katalog Doğrulama & Onarım Başlatıldı")
+    print(f"🎬 SinePusula 434 Yapımlık Katalog Doğrulama & Onarım Başlatıldı")
     if purged_legacy_count > 0:
         print(f"🧹 Temizlenen sahte baş harfli / liste dışı eski kayıt sayısı: {purged_legacy_count}")
     print(f"📡 Mod: {'Canlı TMDB API v3 + Doğrulanmış TMDB Arşivi' if has_live_api else 'Doğrulanmış TMDB Poster & Açıklama Arşivi'}")

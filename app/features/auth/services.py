@@ -18,7 +18,7 @@ Tamamen Şifresiz (Passwordless) 6 Haneli E-Posta OTP Kimlik Doğrulama & Kayıt
    - Maksimum 3 hatalı deneme (Brute-Force) koruması; 3. hatada kod derhal iptal edilir.
    - Aynı e-postaya art arda kod gönderiminde 60 saniye bekleme süresi (Rate-Limit).
 3. Gerçek E-Posta Gönderimi (`smtplib`):
-   - `.env` içindeki `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ile koyu/altın SineMix HTML e-postası gönderir;
+   - `.env` içindeki `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` ile koyu/altın SinePusula HTML e-postası gönderir;
      SMTP ayarlı değilse çökmeden kodu terminal konsoluna da yazdırır.
 """
 
@@ -93,7 +93,7 @@ def get_current_user() -> Optional[Dict[str, Any]]:
         return None
     first_name = user.get("first_name") or ""
     last_name = user.get("last_name") or ""
-    full_name = user.get("full_name") or f"{first_name} {last_name}".strip() or user.get("username") or "SineMix Üyesi"
+    full_name = user.get("full_name") or f"{first_name} {last_name}".strip() or user.get("username") or "SinePusula Üyesi"
     username = user.get("username") or "kullanici"
     return {
         "id": user["id"],
@@ -102,7 +102,7 @@ def get_current_user() -> Optional[Dict[str, Any]]:
         "full_name": full_name,
         "username": username,
         "email": user["email"],
-        "role": user.get("role", "SineMix Üyesi"),
+        "role": user.get("role", "SinePusula Üyesi"),
         "bio": user.get("bio", ""),
         "created_at": user.get("created_at", ""),
         "last_login_at": user.get("last_login_at", user.get("created_at", "")),
@@ -125,12 +125,12 @@ def logout_user_session() -> None:
 
 
 def _build_otp_email_html(recipient_name: str, otp_code: str, is_new_user: bool) -> str:
-    """SineMix koyu & altın (#facc15) temalı tek kullanımlık 6 haneli doğrulama kodu HTML e-posta şablonu."""
+    """SinePusula koyu & altın (#facc15) temalı tek kullanımlık 6 haneli doğrulama kodu HTML e-posta şablonu."""
     greeting = f"Merhaba {recipient_name}," if recipient_name else "Merhaba,"
     action_title = (
-        "SineMix Hesabınızı Doğrulayın ve Kaydınızı Tamamlayın"
+        "SinePusula Hesabınızı Doğrulayın ve Kaydınızı Tamamlayın"
         if is_new_user
-        else "SineMix Şifresiz Giriş Doğrulama Kodunuz"
+        else "SinePusula Şifresiz Giriş Doğrulama Kodunuz"
     )
     return f"""<!DOCTYPE html>
 <html lang="tr">
@@ -142,13 +142,13 @@ def _build_otp_email_html(recipient_name: str, otp_code: str, is_new_user: bool)
     <div style="max-width:520px;margin:0 auto;padding:34px 30px;border-radius:22px;background:#121522;border:1px solid rgba(250,204,21,0.35);">
         <div style="text-align:center;margin-bottom:22px;">
             <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(250,204,21,0.16);color:#facc15;font-weight:700;font-size:13px;">
-                🎬 SineMix Passwordless OTP
+                SinePusula Passwordless OTP
             </span>
             <h2 style="margin:14px 0 6px;color:#ffffff;font-size:22px;">{action_title}</h2>
             <p style="margin:0;color:#94a3b8;font-size:14px;">{greeting}</p>
         </div>
         <p style="color:#cbd5e1;font-size:14px;line-height:1.6;text-align:center;margin-bottom:22px;">
-            SineMix hesabınıza şifresiz giriş yapmak için aşağıdaki <strong>6 haneli tek kullanımlık doğrulama kodunu</strong> ekrandaki 6 kutucuklu alana girin:
+            SinePusula hesabınıza şifresiz giriş yapmak için aşağıdaki <strong>6 haneli tek kullanımlık doğrulama kodunu</strong> ekrandaki 6 kutucuklu alana girin:
         </p>
         <div style="text-align:center;margin:24px 0;padding:20px;border-radius:16px;background:#090b12;border:2px solid #facc15;">
             <span style="font-size:34px;font-weight:800;letter-spacing:10px;color:#facc15;font-family:'Courier New',monospace;">
@@ -156,8 +156,8 @@ def _build_otp_email_html(recipient_name: str, otp_code: str, is_new_user: bool)
             </span>
         </div>
         <p style="color:#94a3b8;font-size:12.5px;line-height:1.6;text-align:center;margin:0;">
-            ⏱️ Bu kod güvenlik nedeniyle yalnızca <strong>5 dakika</strong> geçerlidir ve tek kullanımlıktır.<br>
-            🔒 En fazla 3 hatalı deneme hakkı bulunur.
+            Bu kod güvenlik nedeniyle yalnızca <strong>5 dakika</strong> geçerlidir ve tek kullanımlıktır.<br>
+            En fazla 3 hatalı deneme hakkı bulunur.
         </p>
     </div>
 </body>
@@ -190,13 +190,13 @@ def send_otp_email(
     if smtp_user and smtp_pass:
         try:
             msg = MIMEMultipart("alternative")
-            msg["Subject"] = f"SineMix Doğrulama Kodunuz: {otp_code}"
-            msg["From"] = f"SineMix <{smtp_user}>"
+            msg["Subject"] = f"SinePusula Doğrulama Kodunuz: {otp_code}"
+            msg["From"] = f"SinePusula <{smtp_user}>"
             msg["To"] = recipient_email
 
             text_body = (
-                f"Merhaba {recipient_name or 'SineMix Üyesi'},\n\n"
-                f"SineMix 6 haneli tek kullanımlık doğrulama kodunuz: {otp_code}\n"
+                f"Merhaba {recipient_name or 'SinePusula Üyesi'},\n\n"
+                f"SinePusula 6 haneli tek kullanımlık doğrulama kodunuz: {otp_code}\n"
                 f"Bu kod 5 dakika boyunca geçerlidir.\n"
             )
             html_body = _build_otp_email_html(recipient_name, otp_code, is_new_user)
@@ -214,16 +214,16 @@ def send_otp_email(
             return True, "smtp"
         except Exception as exc:
             print(
-                f"\n[SineMix SMTP Uyarısı] E-posta sunucusuna bağlanılamadı ({exc}). "
+                f"\n[SinePusula SMTP Uyarısı] E-posta sunucusuna bağlanılamadı ({exc}). "
                 f"Geliştirici konsol yedek modu devreye alındı."
             )
 
     print(
         "\n============================================================\n"
-        f" 🎬 [SineMix Şifresiz OTP Doğrulama Kodu]\n"
-        f" ✉️  Alıcı E-Posta : {recipient_email}\n"
-        f" 👤 Kullanıcı     : {recipient_name or 'SineMix Üyesi'} ({'Yeni Kayıt' if is_new_user else 'Kayıtlı Üye'})\n"
-        f" 🔑 6 Haneli Kod  : {otp_code}  (5 Dakika Geçerli • Tek Kullanımlık)\n"
+        f" [SinePusula Şifresiz OTP Doğrulama Kodu]\n"
+        f"  Alıcı E-Posta : {recipient_email}\n"
+        f" Kullanıcı     : {recipient_name or 'SinePusula Üyesi'} ({'Yeni Kayıt' if is_new_user else 'Kayıtlı Üye'})\n"
+        f" 6 Haneli Kod  : {otp_code}  (5 Dakika Geçerli • Tek Kullanımlık)\n"
         "============================================================\n",
         flush=True,
     )
@@ -613,7 +613,7 @@ def verify_email_otp(
 
     display_name = user.get("full_name") or user.get("username")
     if is_new_user:
-        welcome_msg = f"SineMix'e hoş geldin, {display_name} (@{user['username']})! Hesabın şifresiz olarak oluşturuldu."
+        welcome_msg = f"SinePusula'e hoş geldin, {display_name} (@{user['username']})! Hesabın şifresiz olarak oluşturuldu."
     else:
         welcome_msg = f"Tekrar hoş geldin, {display_name}! Şifresiz oturumun açıldı."
 
@@ -687,14 +687,14 @@ def send_content_request_admin_email(request_record: Dict[str, Any]) -> Tuple[bo
     if smtp_user and smtp_pass and admin_email:
         try:
             msg = MIMEMultipart("alternative")
-            msg["Subject"] = f"[SineMix İçerik Talebi] {title} ({media_type}) - @{requester_username}"
-            msg["From"] = f"SineMix İstek Kutusu <{smtp_user}>"
+            msg["Subject"] = f"[SinePusula İçerik Talebi] {title} ({media_type}) - @{requester_username}"
+            msg["From"] = f"SinePusula İstek Kutusu <{smtp_user}>"
             msg["To"] = admin_email
             if "@" in requester_email:
                 msg["Reply-To"] = requester_email
 
             text_body = (
-                f"SineMix Yeni Film / Dizi Talebi\n"
+                f"SinePusula Yeni Film / Dizi Talebi\n"
                 f"====================================\n"
                 f"Yapım Adı      : {title}\n"
                 f"Türü           : {media_type}\n"
@@ -708,35 +708,35 @@ def send_content_request_admin_email(request_record: Dict[str, Any]) -> Tuple[bo
 
             html_body = f"""<!DOCTYPE html>
 <html lang="tr">
-<head><meta charset="UTF-8"><title>SineMix İçerik Talebi</title></head>
+<head><meta charset="UTF-8"><title>SinePusula İçerik Talebi</title></head>
 <body style="margin:0;padding:26px;background-color:#090b12;font-family:'Segoe UI',Arial,sans-serif;color:#f8fafc;">
     <div style="max-width:540px;margin:0 auto;padding:30px;border-radius:20px;background:#121522;border:1px solid rgba(250,204,21,0.35);">
         <div style="margin-bottom:18px;">
             <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(250,204,21,0.16);color:#facc15;font-weight:700;font-size:12px;">
-                🎬 SineMix Film / Dizi İstek Kutusu
+                SinePusula Film / Dizi İstek Kutusu
             </span>
             <h2 style="margin:12px 0 4px;color:#ffffff;font-size:21px;">Yeni İçerik Talebi: {title}</h2>
             <p style="margin:0;color:#94a3b8;font-size:13px;">Toplam Talep Sayısı: <strong style="color:#facc15;">{req_count}</strong></p>
         </div>
         <table style="width:100%;border-collapse:collapse;background:#090b12;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
             <tr>
-                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">👤 Kullanıcı Adı</td>
+                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">Kullanıcı Adı</td>
                 <td style="padding:11px 14px;color:#facc15;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.06);">@{requester_username}</td>
             </tr>
             <tr>
-                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">✉️ Kullanıcı E-Posta</td>
+                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">Kullanıcı E-Posta</td>
                 <td style="padding:11px 14px;color:#ffffff;font-weight:600;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.06);">{requester_email}</td>
             </tr>
             <tr>
-                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">🎬 Yapım Adı & Türü</td>
+                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">Yapım Adı & Türü</td>
                 <td style="padding:11px 14px;color:#ffffff;font-weight:700;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.06);">{title} ({media_type})</td>
             </tr>
             <tr>
-                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">📅 Çıkış Yılı</td>
+                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);">Çıkış Yılı</td>
                 <td style="padding:11px 14px;color:#cbd5e1;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,0.06);">{year}</td>
             </tr>
             <tr>
-                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;">📝 Kısa Not</td>
+                <td style="padding:11px 14px;color:#94a3b8;font-size:13px;">Kısa Not</td>
                 <td style="padding:11px 14px;color:#cbd5e1;font-size:13.5px;">{note}</td>
             </tr>
         </table>
@@ -756,15 +756,15 @@ def send_content_request_admin_email(request_record: Dict[str, Any]) -> Tuple[bo
 
             return True, "smtp"
         except Exception as exc:
-            print(f"\n[SineMix Talep Mail Uyarısı] Admin e-postası gönderilemedi ({exc}). Konsol logu yazılıyor.")
+            print(f"\n[SinePusula Talep Mail Uyarısı] Admin e-postası gönderilemedi ({exc}). Konsol logu yazılıyor.")
 
     print(
         "\n============================================================\n"
-        f" 📨 [SineMix Yeni Film/Dizi Talebi -> ADMIN_EMAIL: {admin_email or 'Tanımsız'}]\n"
-        f" 👤 Kullanıcı Adı : @{requester_username}\n"
-        f" ✉️  Kullanıcı Mail: {requester_email}\n"
-        f" 🎬 Yapım         : {title} ({media_type} • {year})\n"
-        f" 📝 Not           : {note}\n"
+        f" [SinePusula Yeni Film/Dizi Talebi -> ADMIN_EMAIL: {admin_email or 'Tanımsız'}]\n"
+        f" Kullanıcı Adı : @{requester_username}\n"
+        f"  Kullanıcı Mail: {requester_email}\n"
+        f" Yapım         : {title} ({media_type} • {year})\n"
+        f" Not           : {note}\n"
         "============================================================\n",
         flush=True,
     )

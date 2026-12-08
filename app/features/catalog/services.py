@@ -71,7 +71,7 @@ def _tmdb_get(endpoint: str, params: Optional[Dict[str, Any]] = None) -> Optiona
         query_params.update(params)
 
     url = f"https://api.themoviedb.org/3{endpoint}?{urllib.parse.urlencode(query_params)}"
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "SineMix/1.0"})
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "SinePusula/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=6) as response:
             if response.status == 200:
@@ -630,7 +630,7 @@ COLLECTIONS_METADATA = [
         "slug": "marvel",
         "title": "Marvel Evreni",
         "group": "universe",
-        "icon": "🦸‍♂️",
+        "icon": "",
         "tagline": "Sonsuzluk Taşları'ndan Çoklu Evren'e uzanan dev süper kahraman destanı.",
         "why_watch": "Bağımsız kahraman hikayelerinin yıllar içinde devasa bir ortak evrende birleşmesini, yüksek tempolu aksiyonu ve unutulmaz takım dinamiklerini deneyimlemek için seçmelisin.",
         "watch_order_note": "Karakter gelişimlerini, Sonsuzluk Taşları'nın hikayesini ve Endgame gibi büyük kırılma anlarının duygusal karşılığını tam almak için kronolojik/çıkış sırasıyla izlenmelidir.",
@@ -647,7 +647,7 @@ COLLECTIONS_METADATA = [
         "slug": "star-wars",
         "title": "Star Wars Evreni",
         "group": "universe",
-        "icon": "⚔️",
+        "icon": "",
         "tagline": "Uzak bir galakside Güç'ün aydınlık ve karanlık tarafının efsanevi savaşı.",
         "why_watch": "Sinema tarihinin en ikonik mitolojisini, unutulmaz müziklerini ve galaktik politik entrikalarla örülü epik maceralarını yaşamak için bu evrene girmelisin.",
         "watch_order_note": "Skywalker ailesinin yükselişi ile İmparatorluk dönemi arasındaki geçişleri ve The Mandalorian gibi yan dizilerdeki sürpriz bağlantıları kaçırmamak için hikaye sırası kritik önem taşır.",
@@ -658,7 +658,7 @@ COLLECTIONS_METADATA = [
         "slug": "dc",
         "title": "DC Evreni",
         "group": "universe",
-        "icon": "🦇",
+        "icon": "",
         "tagline": "Gotham'ın karanlık sokaklarından Metropolis'in tanrısal kahramanlarına.",
         "why_watch": "Daha karanlık, psikolojik derinliği yüksek ve ikonik kötü karakterleriyle öne çıkan gerçekçi süper kahraman hikayeleri arıyorsan DC evreni tam sana göre.",
         "watch_order_note": "Kara Şövalye üçlemesi ve Joker gibi bağımsız başyapıtları kendi içinde sırayla, Adalet Birliği hattını ise Man of Steel'den başlayarak takip etmen önerilir.",
@@ -673,7 +673,7 @@ COLLECTIONS_METADATA = [
         "slug": "fantasy-worlds",
         "title": "Orta Dünya & Büyücülük",
         "group": "universe",
-        "icon": "🧙‍♂️",
+        "icon": "",
         "tagline": "Yüzüklerin Efendisi ve Harry Potter'ın büyüleyici fantastik dünyaları.",
         "why_watch": "İnce ince işlenmiş evren kuralları, dostluk teması ve sinema tarihine damga vurmuş destansı yolculuklarla bambaşka dünyalara kaçmak için seçmelisin.",
         "watch_order_note": "Karakterlerin ilk adımdan büyük savaşa evrilen büyüme yolculuğunu ve evren gizemlerini adım adım çözmek için seri sırasını bozmadan izlemek şarttır.",
@@ -687,7 +687,7 @@ COLLECTIONS_METADATA = [
         "slug": "twd",
         "title": "The Walking Dead Evreni",
         "group": "universe",
-        "icon": "🧟",
+        "icon": "",
         "tagline": "Kıyamet sonrası dünyada asıl tehlike ölüler değil, hayatta kalanlardır.",
         "why_watch": "İnsan psikolojisinin sınırlarını zorlayan hayatta kalma mücadelesi, yüksek gerilim ve yıllarca süren derin karakter bağları için bu evreni seçmelisin.",
         "watch_order_note": "Ana dizideki karakter ayrılıklarının ve Dead City, Daryl Dixon gibi yan dizilerdeki yeni yolculukların zaman çizelgesini kaçırmamak için sırayla izlenmelidir.",
@@ -698,7 +698,7 @@ COLLECTIONS_METADATA = [
         "slug": "pixar",
         "title": "Pixar Animasyon",
         "group": "studio",
-        "icon": "💡",
+        "icon": "",
         "tagline": "Her yaşa dokunan derin hikayeler ve görsel şölen.",
         "why_watch": "Sadece çocuklara değil yetişkinlere de hayat, dostluk ve duygular üzerine derin alt metinler sunan, gözyaşartıcı ve kusursuz anlatımlar için seçmelisin.",
         "watch_order_note": "Çoğu yapım bağımsız birer başyapıttır; Oyuncak Hikayesi ve Arabalar gibi serileri kendi içinde sırayla izlemek nostaljik bağları güçlendirir.",
@@ -715,7 +715,7 @@ COLLECTIONS_METADATA = [
         "slug": "walt-disney",
         "title": "Walt Disney Animasyon",
         "group": "studio",
-        "icon": "🏰",
+        "icon": "",
         "tagline": "Klasikleşmiş masallar, unutulmaz müzikler ve büyülü dünyalar.",
         "why_watch": "Sıcak aile atmosferi, ikonik müzikal sahneler ve nesiller boyu eskimeyen zamansız animasyon klasikleri için Walt Disney seçkisini tercih etmelisin.",
         "watch_order_note": "Her yapım kendi bağımsız masalını anlatır; Karlar Ülkesi, Moana ve Zootropolis gibi devam filmlerini sıralı izlemen yeterlidir.",
@@ -731,7 +731,7 @@ COLLECTIONS_METADATA = [
         "slug": "dreamworks-family",
         "title": "DreamWorks & Aile",
         "group": "studio",
-        "icon": "🐉",
+        "icon": "",
         "tagline": "Yüksek mizah, tempo ve unutulmaz animasyon serileri.",
         "why_watch": "Kung Fu Panda ve Ejderhanı Nasıl Eğitirsin gibi hem güldüren hem de epik macera sunan yüksek enerjili animasyon serileri arıyorsan doğru yerdesin.",
         "watch_order_note": "Karakterlerin usta-çırak ve dostluk gelişimlerini eksiksiz takip etmek için üçlemeleri çıkış sırasıyla izlemen tavsiye edilir.",

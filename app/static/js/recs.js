@@ -2,15 +2,15 @@
 // Veri: /api/recommendations/rows (skorlama sunucuda, algoritma değişmeden).
 document.addEventListener("DOMContentLoaded", () => {
     const rowsHost = document.getElementById("recsRows");
-    if (!rowsHost || !window.SineMixUI) return;
+    if (!rowsHost || !window.SinePusulaUI) return;
 
-    const UI = window.SineMixUI;
+    const UI = window.SinePusulaUI;
     const isAuthenticated = document.getElementById("mainNavbar")?.dataset.authenticated === "true";
     const statusEl = document.getElementById("recsStatus");
     const errorState = document.getElementById("recsErrorState");
     const emptyState = document.getElementById("recsEmptyState");
     const coldStart = document.getElementById("recsColdStart");
-    const GUEST_KEY = "sinemix_guest_watchlist";
+    const GUEST_KEY = "sinepusula_guest_watchlist";
 
     let itemsByKey = new Map();
     let moreLikeThis = new Set();
@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const key = keyOf(item);
         const href = `/detail/${esc(item.media_type)}/${item.tmdb_id}`;
         const type = item.media_type === "tv" ? "Dizi" : "Film";
-        const vote = item.vote_average ? `⭐ ${Number(item.vote_average).toFixed(1)}` : "";
+        const vote = item.vote_average ? `${Number(item.vote_average).toFixed(1)}` : "";
         const meta = [item.release_year, type, vote].filter(Boolean).map(esc).join(" · ");
         const more = moreLikeThis.has(key);
         return `
@@ -314,8 +314,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function onWhy(btn, item) {
-        if (typeof window.SineMixOpenWhy !== "function") return;
-        window.SineMixOpenWhy({
+        if (typeof window.SinePusulaOpenWhy !== "function") return;
+        window.SinePusulaOpenWhy({
             dataset: {
                 title: item.title,
                 mediaType: item.media_type,

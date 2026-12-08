@@ -117,10 +117,10 @@ class UserRepository:
 
         created_at = str(raw_user.get("created_at") or now_iso).strip()
         last_login_at = str(raw_user.get("last_login_at") or created_at).strip()
-        role = str(raw_user.get("role") or "SineMix Üyesi").strip()
+        role = str(raw_user.get("role") or "SinePusula Üyesi").strip()
         bio = str(
             raw_user.get("bio")
-            or f"Merhaba, ben {full_name}! SineMix kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum."
+            or f"Merhaba, ben {full_name}! SinePusula kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum."
         ).strip()
         avatar_initial = str(
             raw_user.get("avatar_initial")
@@ -284,7 +284,7 @@ class UserRepository:
             clean_first, clean_last = cls._split_full_name(clean_full)
 
         if not clean_first:
-            clean_first = clean_username or "SineMix"
+            clean_first = clean_username or "SinePusula"
 
         computed_full = f"{clean_first} {clean_last}".strip() if clean_last else clean_first
         clean_email = email.strip().lower()
@@ -296,9 +296,9 @@ class UserRepository:
             "full_name": computed_full,
             "username": clean_username,
             "email": clean_email,
-            "role": "SineMix Üyesi",
+            "role": "SinePusula Üyesi",
             "avatar_initial": cls._compute_avatar_initial(clean_first, computed_full, clean_username),
-            "bio": f"Merhaba, ben {computed_full}! SineMix kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum.",
+            "bio": f"Merhaba, ben {computed_full}! SinePusula kişisel izleme listem ve öneri algoritmamla favori film ve dizilerimi keşfediyorum.",
             "created_at": now_iso,
             "last_login_at": now_iso,
         }
